@@ -3,9 +3,11 @@ import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
+const HERO_MODEL_PATH = '/models/backup/hero_original.glb';
+
 export function OutpostIsland({ onSelectStation }) {
   const groupRef = useRef();
-  const { scene } = useGLTF('/models/outpost.glb');
+  const { scene } = useGLTF(HERO_MODEL_PATH);
 
   useLayoutEffect(() => {
     scene.traverse((child) => {
@@ -35,15 +37,14 @@ export function OutpostIsland({ onSelectStation }) {
 
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
-      {/* Scaled Outpost Base Asset */}
       <primitive
         object={scene}
         scale={3.6}
         position={[0, 0, 0]}
-        rotation={[0, -0.35, 0]}
+        rotation={[0, 0, 0]}
       />
     </group>
   );
 }
 
-useGLTF.preload('/models/outpost.glb');
+useGLTF.preload(HERO_MODEL_PATH);

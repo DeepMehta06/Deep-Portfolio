@@ -5,28 +5,28 @@ import * as THREE from 'three';
 
 const stationViews = {
   all: {
-    camPos: new THREE.Vector3(0.2, 4.4, 6.4),
+    camPos: new THREE.Vector3(0, 4.2, 6.2),
     target: new THREE.Vector3(0, 0.2, 0)
   },
   observatory: {
-    camPos: new THREE.Vector3(-0.3, 2.8, 1.9),
-    target: new THREE.Vector3(-0.1, 1.6, -0.9)
+    camPos: new THREE.Vector3(0.89, 2.3, 0.4),
+    target: new THREE.Vector3(0.89, 1.16, -1.39)
   },
   habitat: {
-    camPos: new THREE.Vector3(1.1, 1.3, 2.2),
-    target: new THREE.Vector3(0.55, 0.45, 0.55)
+    camPos: new THREE.Vector3(0.15, 1.4, 2.6),
+    target: new THREE.Vector3(0.15, 0.37, 0.92)
   },
   comms: {
-    camPos: new THREE.Vector3(-2.8, 1.5, 1.4),
-    target: new THREE.Vector3(-2.1, 0.6, -0.7)
+    camPos: new THREE.Vector3(-3.2, 0.9, 0.8),
+    target: new THREE.Vector3(-2.19, -0.07, -0.52)
   },
   tent: {
-    camPos: new THREE.Vector3(2.8, 1.2, 1.5),
-    target: new THREE.Vector3(1.9, 0.35, -0.15)
+    camPos: new THREE.Vector3(3.0, 0.9, 0.7),
+    target: new THREE.Vector3(2.11, 0.01, -0.59)
   },
   beacon: {
-    camPos: new THREE.Vector3(-1.0, 0.85, 3.1),
-    target: new THREE.Vector3(-0.95, 0.1, 1.65)
+    camPos: new THREE.Vector3(0.13, 0.8, 3.8),
+    target: new THREE.Vector3(0.13, -0.22, 2.39)
   }
 };
 

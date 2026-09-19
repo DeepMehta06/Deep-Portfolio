@@ -31,7 +31,6 @@ export function Experience({ activeStation, onSelectStation, onHoverStation }) {
           <Cosmos />
           <LightingRig />
           <OutpostIsland onSelectStation={onSelectStation} />
-          <Crystals />
           <HoloScreens
             onSelectStation={onSelectStation}
             onHoverStation={onHoverStation}

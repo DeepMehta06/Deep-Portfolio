@@ -72,61 +72,56 @@ export function LightingRig() {
       <group ref={islandLightsRef}>
         {/* Observatory Dome Warm Amber Glow */}
         <pointLight
-          position={[-0.1, 1.8, -0.9]}
+          position={[0.89, 1.35, -1.39]}
           color="#ffaa22"
-          intensity={5.2}
-          distance={4.5}
+          intensity={5.5}
+          distance={5.0}
           decay={2}
         />
         {/* Observatory Cyan Portal Light */}
         <pointLight
-          position={[-0.05, 1.1, -0.55]}
+          position={[0.75, 0.85, -1.05]}
           color="#00f2fe"
-          intensity={2.2}
-          distance={2.0}
+          intensity={2.5}
+          distance={2.5}
           decay={2}
         />
 
         {/* Science Habitat Modular Windows */}
         <pointLight
           ref={windowLightRef}
-          position={[0.55, 0.45, 0.55]}
+          position={[0.15, 0.45, 0.92]}
           color="#ff9f1c"
-          intensity={3.8}
-          distance={3.8}
+          intensity={4.2}
+          distance={4.0}
           decay={2}
         />
 
         {/* Expedition Field Tent Interior Glow */}
         <pointLight
-          position={[1.9, 0.35, -0.15]}
+          position={[2.11, 0.25, -0.59]}
           color="#ff8800"
-          intensity={4.2}
-          distance={3.2}
+          intensity={4.5}
+          distance={3.5}
           decay={2}
         />
 
         {/* Front Survey Beacon Lantern (Pulsing Amber-Gold) */}
         <pointLight
           ref={beaconLightRef}
-          position={[-0.95, 0.1, 1.65]}
+          position={[0.13, 0.05, 2.39]}
           color="#ff6600"
-          intensity={4.8}
-          distance={4.8}
+          intensity={5.0}
+          distance={4.5}
           decay={2}
         />
-        {/* Beacon Core Visible Light Sphere */}
-        <mesh position={[-0.95, 0.08, 1.65]}>
-          <sphereGeometry args={[0.075, 16, 16]} />
-          <meshBasicMaterial color="#ffaa33" />
-        </mesh>
 
         {/* Satellite Dish Indicator Beacon */}
         <pointLight
-          position={[-2.1, 0.55, -0.8]}
+          position={[-2.19, 0.35, -0.52]}
           color="#38bdf8"
-          intensity={2.0}
-          distance={2.5}
+          intensity={2.2}
+          distance={3.0}
           decay={2}
         />
       </group>

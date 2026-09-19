@@ -6,24 +6,24 @@ const holoPanels = [
   {
     id: 'comms',
     label: 'SIGNAL UPLINK // 1420 MHz',
-    pos: [-1.45, 0.75, -0.35],
-    rot: [0, 0.45, 0],
+    pos: [-1.4, 0.7, -0.2],
+    rot: [0, 0.5, 0],
     scale: [0.65, 0.42, 1],
     type: 'spectrum'
   },
   {
     id: 'beacon',
     label: 'CORE TELEMETRY // STABLE',
-    pos: [-0.4, 0.4, 1.25],
-    rot: [-0.1, -0.2, 0],
+    pos: [-0.65, 0.55, 1.2],
+    rot: [0, 0.25, 0],
     scale: [0.6, 0.38, 1],
     type: 'bars'
   },
   {
     id: 'tent',
     label: 'BIOSPHERE SENSORS // NOMINAL',
-    pos: [1.85, 0.65, 0.65],
-    rot: [0, -0.5, 0],
+    pos: [1.6, 0.65, -0.1],
+    rot: [0, -0.4, 0],
     scale: [0.62, 0.4, 1],
     type: 'wave'
   }
