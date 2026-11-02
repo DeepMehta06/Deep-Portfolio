@@ -1,0 +1,1381 @@
+.journey {
+  position: relative;
+  z-index: 1;
+}
+
+/* ───────────────────────── Ambient video ───────────────────────── */
+
+.ambient-video {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ambient-video__el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ───────────────────────── Home: the morning window ─────────────────────────
+   The video is the view. Everything painted over it is foreground: the
+   foliage that frames the window and the haze that lifts the type off the
+   sky. The headline sits in dark ink on the brightest part of the scene
+   rather than under a dark scrim, which keeps the illustration intact. */
+
+.home__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100svh;
+  padding-block: 7rem 5rem;
+  overflow: hidden;
+}
+
+.home__video {
+  position: absolute;
+  inset: 0;
+}
+
+/* Morning sun flooding in from the left. It is strong enough to carry text
+   where it pools, and gone by the middle of the frame, so the valley and
+   the desk stay fully visible. */
+/* Visible by default. The intro animation fades it IN from nothing; if
+   that animation never runs — reduced motion, or JS that failed — the
+   headline still has the light it needs to be read against. */
+.hero-haze {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 54% 62% at 20% 46%,
+      rgba(255, 251, 242, 0.96) 0%,
+      rgba(255, 248, 234, 0.82) 30%,
+      rgba(255, 245, 226, 0.42) 56%,
+      rgba(255, 243, 222, 0) 78%
+    ),
+    linear-gradient(
+      100deg,
+      rgba(255, 250, 238, 0.7) 0%,
+      rgba(255, 249, 235, 0.28) 26%,
+      transparent 48%
+    );
+}
+
+.home__foliage {
+  inset: -10% -4%;
+}
+.home__foliage svg {
+  width: 100%;
+  height: 100%;
+}
+.home__foliage--mid {
+  filter: blur(0.5px);
+}
+
+/* Depth of field: the nearest leaves are out of focus, the way they would
+   be if the reader were looking past them into the valley. */
+.home__foliage--near {
+  filter: blur(2.6px);
+}
+
+.home__content {
+  width: 100%;
+  padding-inline: var(--gutter);
+}
+
+.home__copy {
+  max-width: min(42rem, 52vw);
+}
+
+@media (max-width: 860px) {
+  .home__copy {
+    max-width: 36rem;
+  }
+}
+
+.home__headline {
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 55, "WONK" 1;
+  font-weight: 500;
+  font-size: clamp(2.35rem, 1.5rem + 3.1vw, 4.1rem);
+  line-height: 1.07;
+  letter-spacing: -0.032em;
+  color: #3a312a;
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.6), 0 2px 16px rgba(255, 248, 232, 0.75);
+}
+
+.home__headline em {
+  font-style: italic;
+  font-variation-settings: "SOFT" 90, "WONK" 1;
+}
+
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.07em;
+  margin-bottom: -0.07em;
+}
+
+.hero-line__inner {
+  display: block;
+}
+
+.home__blurb {
+  margin-top: 1.6rem;
+  max-width: 31rem;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: #453a31;
+  text-shadow:
+    0 1px 0 rgba(255, 252, 245, 0.8),
+    0 0 14px rgba(255, 251, 240, 0.95);
+  transform: translateY(14px);
+}
+
+.home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.home__actions .btn {
+  transform: translateY(12px);
+}
+
+.home__actions .btn-ink {
+  color: #3d342b;
+  background: rgba(255, 250, 238, 0.62);
+  border-color: rgba(61, 52, 43, 0.5);
+}
+.home__actions .btn-ink:hover {
+  background: rgba(255, 252, 244, 0.92);
+}
+
+.home__cue {
+  position: absolute;
+  left: 50%;
+  bottom: 1.6rem;
+  translate: -50% 0;
+  z-index: 3;
+  display: none;
+  padding: 0.4rem;
+  color: #4b4036;
+  opacity: 0.75;
+  transition: opacity 0.3s, translate 0.3s var(--ease-out-expo);
+}
+.home__cue:hover {
+  opacity: 1;
+  translate: -50% 3px;
+}
+
+@media (min-width: 640px) and (min-height: 620px) {
+  .home__cue {
+    display: block;
+  }
+}
+
+.home__cue-dot {
+  animation: cue-drop 2.4s var(--ease-soft) infinite;
+}
+
+@keyframes cue-drop {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(14px);
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__cue-dot {
+    animation: none;
+  }
+  .home__blurb,
+  .home__actions .btn {
+    transform: none;
+  }
+}
+
+/* ───────────────────────── About: the study ───────────────────────── */
+
+.about__content {
+  padding: clamp(7.5rem, 16vh, 11rem) var(--gutter) clamp(7rem, 15vh, 11rem);
+}
+
+.about__col {
+  width: min(36rem, 100%);
+  margin-left: auto;
+}
+
+.about__heading {
+  color: var(--ink);
+  max-width: 15ch;
+}
+
+.about__para {
+  margin-top: 1.3rem;
+  color: var(--ink-soft);
+}
+
+.about__card-title {
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-size: 1.14rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.about__pinned {
+  margin-top: 3.2rem;
+}
+
+.about__education {
+  padding: 1.9rem 1.7rem 1.6rem;
+}
+
+.about__education-tape {
+  top: -11px;
+  left: 50%;
+  translate: -50% 0;
+  rotate: -1.5deg;
+}
+
+.about__education ul {
+  margin-top: 1.1rem;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.about__education li + li {
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(74, 63, 53, 0.16);
+}
+
+.about__edu-label {
+  font-weight: 600;
+  font-size: 0.97rem;
+  color: var(--ink);
+}
+
+.about__edu-place {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  margin-top: 0.1rem;
+}
+
+.about__edu-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.about__edu-rule {
+  flex: 1;
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    rgba(143, 169, 152, 0.9) 0 5px,
+    transparent 5px 10px
+  );
+}
+
+.about__awards {
+  margin-top: 2.6rem;
+}
+
+.about__awards-title {
+  margin-bottom: 1rem;
+}
+
+.about__awards ul {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.about__award {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.95rem 1.1rem;
+}
+
+.about__award svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+.about__award-title {
+  font-weight: 600;
+  font-size: 0.93rem;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.about__award-detail {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  margin-top: 0.15rem;
+  line-height: 1.5;
+}
+
+/* Below the two-column breakpoint the room is behind the words, so the
+   wall is brought forward to keep the text on plaster. */
+@media (max-width: 1024px) {
+  .about .scene__stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(239, 224, 198, 0.28) 0%,
+      rgba(239, 224, 198, 0.84) 26%,
+      rgba(239, 224, 198, 0.9) 100%
+    );
+  }
+  .about__col {
+    margin-inline: auto;
+  }
+}
+
+/* ───────────────────────── Skills: the workshop ───────────────────────── */
+
+.skills__content {
+  padding: clamp(7.5rem, 16vh, 11rem) var(--gutter) clamp(7rem, 15vh, 11rem);
+  max-width: 100%;
+}
+
+.skills__heading,
+.skills__lede {
+  width: min(34rem, 100%);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.skills__heading {
+  color: var(--ink);
+}
+
+.skills__lede {
+  margin-top: 1rem;
+  color: var(--ink-soft);
+  max-width: 34rem;
+}
+
+.skills__list {
+  width: min(33rem, 100%);
+  margin: 3.4rem auto 0;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.skills__station {
+  padding: 1.35rem 1.45rem 1.5rem;
+  cursor: default;
+  transition:
+    transform 0.4s var(--ease-out-expo),
+    box-shadow 0.4s var(--ease-out-expo);
+}
+
+.skills__station.is-active {
+  transform: rotate(0deg) translateY(-4px) scale(1.012);
+  box-shadow:
+    0 1px 1px rgba(74, 63, 53, 0.1),
+    0 6px 10px -3px rgba(74, 63, 53, 0.2),
+    0 22px 38px -12px rgba(74, 63, 53, 0.36),
+    0 44px 64px -36px rgba(60, 46, 32, 0.5);
+}
+
+.skills__station-title {
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-size: 1.16rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.skills__station-note {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.skills__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 0.95rem;
+}
+
+/* The tool belonging to the station under the pointer warms and lifts.
+   Everything is readable without this ever firing. */
+.station__glow {
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-soft);
+}
+
+.station__body {
+  transition: transform 0.45s var(--ease-out-expo);
+}
+
+.station.is-active .station__glow {
+  opacity: 1;
+}
+
+.station.is-active .station__body {
+  transform: translateY(-5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills__station,
+  .station__body,
+  .station__glow {
+    transition: none;
+  }
+  .skills__station.is-active {
+    transform: none;
+  }
+  .station.is-active .station__body {
+    transform: none;
+  }
+}
+
+/* ───────────────────────── Projects: the village ───────────────────────── */
+
+.projects__map {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(6rem, 13vh, 9rem) var(--gutter) clamp(2rem, 5vh, 3.5rem);
+}
+
+.projects__panorama {
+  inset: 0;
+}
+
+.projects__map-content {
+  display: contents;
+}
+
+.projects__map-copy {
+  width: min(36rem, 100%);
+}
+
+.projects__heading {
+  color: #3a312a;
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.5), 0 2px 18px rgba(255, 246, 226, 0.75);
+}
+
+.projects__lede {
+  margin-top: 1.05rem;
+  color: #4b4036;
+  text-shadow: 0 1px 0 rgba(255, 252, 245, 0.7), 0 0 14px rgba(255, 249, 234, 0.9);
+}
+
+/* The crossroads sign: three arms on one post. */
+.projects__signposts {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.signpost {
+  position: relative;
+  text-align: left;
+  transition: transform 0.35s var(--ease-out-expo);
+}
+
+.signpost__arm {
+  display: block;
+  padding: 0.6rem 1.15rem 0.65rem;
+  background: linear-gradient(168deg, #d7ab76, #bb8750);
+  color: #2e2114;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+  padding-right: 2rem;
+  box-shadow:
+    0 1px 0 rgba(255, 240, 215, 0.45) inset,
+    0 3px 0 -1px #8a5f36,
+    0 14px 26px -12px rgba(74, 48, 24, 0.75);
+}
+
+.signpost__place {
+  display: block;
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-style: italic;
+  font-size: 0.76rem;
+  opacity: 0.92;
+}
+
+.signpost__name {
+  display: block;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+
+.signpost:hover,
+.signpost:focus-visible {
+  transform: translateY(-3px) rotate(-0.8deg);
+}
+
+.signpost.is-active .signpost__arm {
+  background: linear-gradient(168deg, #e8bb84, #cb9458);
+  box-shadow:
+    0 1px 0 rgba(255, 244, 222, 0.6) inset,
+    0 3px 0 -1px #8a5f36,
+    0 0 0 2px rgba(232, 113, 74, 0.45),
+    0 18px 30px -12px rgba(74, 48, 24, 0.8);
+}
+
+/* A building dims when the reader is somewhere else in the valley. */
+.plot {
+  transition: opacity 0.6s var(--ease-soft), transform 0.6s var(--ease-out-expo);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.plot.is-dim {
+  opacity: 0.62;
+}
+.place__glow-fill {
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-soft);
+}
+.place.is-active .place__glow-fill {
+  opacity: 0.92;
+}
+
+@keyframes page-drift {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-9px) rotate(5deg); }
+}
+
+@keyframes signal-pulse {
+  0%, 100% { opacity: 0.25; }
+  45% { opacity: 1; }
+}
+
+/* ── the written entries, on the ground below the village ── */
+
+.projects__entries {
+  position: relative;
+  padding: clamp(4rem, 9vh, 7rem) var(--gutter) clamp(6rem, 13vh, 10rem);
+  display: grid;
+  gap: clamp(3.5rem, 8vh, 6.5rem);
+  background:
+    linear-gradient(to bottom, rgba(94, 122, 82, 0.9) 0%, rgba(203, 169, 112, 0.62) 9%, rgba(247, 228, 196, 0.86) 24%, rgba(250, 236, 212, 0.92) 100%);
+}
+
+.projects__entries::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--paper-grain);
+  background-size: 240px 240px;
+  mix-blend-mode: multiply;
+  opacity: 0.32;
+}
+
+.projects__entry {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: center;
+  max-width: 68rem;
+  margin-inline: auto;
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  .projects__entry {
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+  .projects__entry--flip .projects__entry-art {
+    order: 2;
+  }
+}
+
+.projects__vignette {
+  position: relative;
+  padding: 0.75rem;
+  background: linear-gradient(165deg, rgba(255, 250, 238, 0.5), rgba(247, 228, 196, 0.3));
+  border-radius: 6px 10px 7px 12px;
+  box-shadow: inset 0 0 0 1px rgba(122, 93, 58, 0.18);
+}
+
+.projects__vignette svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.projects__entry-copy {
+  padding: clamp(1.4rem, 3vw, 2.1rem);
+}
+
+.projects__entry-place {
+  color: var(--coral-ink);
+}
+
+.projects__entry-name {
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-size: var(--step-3);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-top: 0.1rem;
+}
+
+.projects__entry-tagline {
+  margin-top: 0.3rem;
+  font-size: 1.02rem;
+  color: var(--coral-ink);
+}
+
+.projects__entry-period {
+  margin-top: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.projects__entry-desc {
+  margin-top: 1.1rem;
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  max-width: 54ch;
+}
+
+.projects__stats,
+.journal__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem 2.4rem;
+  margin-top: 1.5rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid rgba(74, 63, 53, 0.16);
+}
+
+.projects__stats dt,
+.journal__stats dt {
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 40, "WONK" 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.projects__stats dd,
+.journal__stats dd {
+  margin-top: 0.28rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.projects__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 1.4rem;
+}
+
+.projects__open {
+  margin-top: 1.7rem;
+}
+
+/* Golden hour raking across the valley: a warm wash from the low sun plus
+   a cool shadow pooling in the foreground. */
+.projects__panorama {
+  --scene-light-x: 76%;
+  --scene-light-y: 24%;
+}
+
+.scene__goldwash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      200deg,
+      rgba(255, 206, 136, 0.5) 0%,
+      rgba(255, 184, 112, 0.2) 34%,
+      rgba(123, 96, 72, 0.14) 72%,
+      rgba(86, 70, 58, 0.26) 100%
+    );
+  mix-blend-mode: soft-light;
+}
+
+.projects__panorama .scene__shade {
+  opacity: 0.26;
+}
+
+.projects__panorama .scene__light {
+  opacity: 1;
+}
+
+/* ───────────────────────── Experience: the sunset studio ───────────────────────── */
+
+.experience__content {
+  padding: clamp(7.5rem, 16vh, 11rem) var(--gutter) clamp(7rem, 15vh, 11rem);
+}
+
+.experience__col {
+  width: min(38rem, 100%);
+  margin-right: auto;
+}
+
+.experience__heading {
+  color: var(--ink);
+  max-width: 17ch;
+}
+
+.experience__post {
+  margin-top: 2.6rem;
+  padding: 2rem 1.7rem 1.8rem;
+}
+
+.experience__post-tape {
+  top: -11px;
+  left: 2.2rem;
+  rotate: -2.5deg;
+}
+
+.experience__figure-tape {
+  top: -11px;
+  right: 2.2rem;
+  rotate: 2deg;
+}
+
+.experience__role {
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-size: 1.32rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.experience__org {
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
+  color: var(--coral-ink);
+}
+
+.experience__period {
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.experience__summary {
+  margin-top: 1.1rem;
+  font-size: 0.97rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.experience__subhead {
+  margin-top: 1.9rem;
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.experience__subhead--major {
+  font-size: 1.16rem;
+  margin-top: 0;
+}
+
+/* The pipeline is one run of five stages, connected by a rule that is the
+   thing being described: each stage hands off to the next. */
+.pipeline {
+  margin-top: 0.95rem;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.pipeline__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.75rem;
+  padding-bottom: 0.95rem;
+}
+
+.pipeline__marker {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.35rem;
+  color: var(--sage);
+}
+
+.pipeline__rule {
+  position: absolute;
+  left: 0.8rem;
+  top: 1.45rem;
+  bottom: -0.1rem;
+  width: 1.5px;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(143, 169, 152, 0.95) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.pipeline__name {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.pipeline__detail {
+  font-size: 0.87rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin-top: 0.08rem;
+}
+
+.experience__methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 0.95rem;
+}
+
+.experience__figure {
+  margin-top: 2.2rem;
+}
+
+.experience__figure figure {
+  padding: 1.1rem 1.1rem 1rem;
+}
+
+.experience__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 2px 10px -4px rgba(74, 63, 53, 0.5);
+}
+
+.experience__figure figcaption {
+  margin-top: 0.85rem;
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-style: italic;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.experience__training {
+  margin-top: 2.6rem;
+}
+
+.experience__training ul {
+  margin-top: 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.experience__training li {
+  padding-left: 1rem;
+  border-left: 1px solid rgba(143, 169, 152, 0.8);
+}
+
+.experience__training-org {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.experience__training-items {
+  margin-top: 0.15rem;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1100px) {
+  .experience .scene__stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(234, 212, 184, 0.3) 0%,
+      rgba(236, 216, 188, 0.86) 24%,
+      rgba(238, 219, 192, 0.92) 100%
+    );
+  }
+  .experience__col {
+    margin-inline: auto;
+  }
+}
+
+/* ───────────────────────── Writing: the reading corner ───────────────────────── */
+
+.writing__content {
+  padding: clamp(7.5rem, 16vh, 11rem) var(--gutter) clamp(7rem, 15vh, 11rem);
+}
+
+.writing__col {
+  width: min(33rem, 100%);
+  margin-inline: auto;
+}
+
+.writing__heading {
+  color: var(--ink);
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 250, 238, 0.5);
+}
+
+.writing__empty {
+  margin-top: 2.4rem;
+  padding: 2.2rem 1.9rem 1.9rem;
+}
+
+.writing__empty-tape {
+  top: -11px;
+  left: 50%;
+  translate: -50% 0;
+  rotate: 1.8deg;
+}
+
+.writing__empty-body {
+  font-size: 0.99rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.writing__empty-nudge {
+  margin-top: 1rem;
+}
+
+.writing__empty-actions {
+  margin-top: 1.6rem;
+}
+
+.writing__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+  margin-top: 1.6rem;
+}
+
+.writing__list {
+  margin-top: 2.2rem;
+  display: grid;
+  gap: 1.2rem;
+}
+
+.writing__entry {
+  padding: 1.4rem 1.5rem 1.5rem;
+}
+
+.writing__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.writing__category {
+  padding-left: 0.7rem;
+  border-left: 1px solid rgba(74, 63, 53, 0.3);
+}
+
+.writing__entry-title {
+  margin-top: 0.45rem;
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-size: 1.24rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.writing__summary {
+  margin-top: 0.5rem;
+  font-size: 0.93rem;
+  line-height: 1.68;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1180px) {
+  .writing .scene__stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(222, 205, 180, 0.34) 0%,
+      rgba(224, 208, 183, 0.88) 22%,
+      rgba(226, 210, 186, 0.93) 100%
+    );
+  }
+}
+
+/* ───────────────────────── Contact: the night balcony ───────────────────────── */
+
+.contact__content {
+  padding: clamp(7rem, 16vh, 12rem) var(--gutter) clamp(8rem, 18vh, 13rem);
+}
+
+.contact__col {
+  width: min(34rem, 100%);
+  margin-inline: auto;
+  text-align: center;
+  color: var(--cream);
+}
+
+.contact__heading {
+  color: #fdf6e6;
+  text-shadow: 0 2px 26px rgba(12, 12, 24, 0.85), 0 1px 3px rgba(12, 12, 24, 0.6);
+}
+
+.contact__blurb {
+  margin: 1.1rem auto 0;
+  color: #e4d8c6;
+  text-shadow: 0 1px 18px rgba(12, 12, 24, 0.9);
+}
+
+.contact__links {
+  margin-top: 2.6rem;
+}
+
+.contact__links ul {
+  display: grid;
+  gap: 0.7rem;
+}
+
+/* A lamp-lit plate screwed to the balcony wall, not a glass card. */
+.contact__link {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.2rem;
+  text-align: left;
+  border-radius: 3px 5px 4px 6px;
+  background: linear-gradient(165deg, rgba(60, 56, 80, 0.86), rgba(38, 36, 56, 0.9));
+  box-shadow:
+    0 1px 0 rgba(255, 228, 184, 0.14) inset,
+    0 10px 26px -14px rgba(0, 0, 0, 0.9);
+  transition:
+    transform 0.32s var(--ease-out-expo),
+    box-shadow 0.32s var(--ease-out-expo),
+    background-color 0.32s var(--ease-soft);
+}
+
+.contact__link:hover,
+.contact__link:focus-visible {
+  transform: translateY(-2px);
+  background: linear-gradient(165deg, rgba(76, 68, 92, 0.92), rgba(48, 44, 66, 0.94));
+  box-shadow:
+    0 1px 0 rgba(255, 228, 184, 0.22) inset,
+    0 0 26px -4px rgba(255, 200, 130, 0.3),
+    0 16px 32px -14px rgba(0, 0, 0, 0.9);
+}
+
+.contact__link-icon {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  flex: none;
+  border-radius: 999px;
+  color: var(--peach);
+  background: rgba(255, 201, 122, 0.14);
+}
+
+.contact__link-label {
+  display: block;
+  font-size: 0.76rem;
+  color: #b9ad9c;
+}
+
+.contact__link-value {
+  display: block;
+  font-size: 0.93rem;
+  color: #f6ecd9;
+  word-break: break-word;
+}
+
+.contact__actions {
+  margin-top: 2.3rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3rem;
+}
+
+.contact__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #e8dcc8;
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 184, 128, 0.5);
+  text-underline-offset: 0.3em;
+  transition: color 0.3s, text-decoration-color 0.3s;
+}
+
+.contact__back:hover {
+  color: var(--peach);
+  text-decoration-color: var(--peach);
+}
+
+.contact__back svg {
+  color: var(--peach);
+  transition: transform 0.6s var(--ease-out-expo);
+}
+
+.contact__back:hover svg {
+  transform: rotate(80deg);
+}
+
+.night-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.shooting-star {
+  opacity: 0;
+  animation: shoot 34s linear infinite;
+}
+
+@keyframes shoot {
+  0%, 92% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  93% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.9;
+    transform: translate(-280px, 112px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-320px, 128px);
+  }
+}
+
+/* ───────────────────────── Footer ───────────────────────── */
+
+.world-footer {
+  position: relative;
+  z-index: 1;
+  padding: 1.6rem var(--gutter) 2.2rem;
+  text-align: center;
+  background: #15141f;
+  color: rgba(251, 243, 228, 0.42);
+  font-size: 0.79rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shooting-star {
+    animation: none;
+  }
+  .contact__back:hover svg {
+    transform: none;
+  }
+}
+
+/* The robot stands at the end of the bench. Its plinth shadow is drawn
+   here rather than in the scene SVG so the two never drift apart when the
+   panorama is cropped at a different width. */
+.skills__robot {
+  position: absolute;
+  left: clamp(1rem, 5vw, 5.5rem);
+  bottom: 25.5%;
+  width: clamp(96px, 11vw, 150px);
+  aspect-ratio: 4 / 5;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.skills__robot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  translate: -50% 0;
+  width: 62%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(74, 51, 32, 0.4), transparent 70%);
+}
+
+.skills__robot canvas,
+.skills__robot svg {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 1023px) {
+  .skills__robot {
+    bottom: 26.5%;
+  }
+}
+
+/* ── Home, phone framing ──
+   On a narrow screen the valley has to give way: the crop moves up into
+   the sky, the light pools at the top instead of the left, and the
+   headline sits in it. The scene is still the scene, just framed for the
+   part of it that can carry words. */
+
+.home__video .ambient-video__el {
+  object-position: 52% 42%;
+}
+
+@media (max-width: 760px) {
+  .home__video .ambient-video__el {
+    object-position: 64% 20%;
+  }
+
+  .home__inner {
+    align-items: flex-start;
+    padding-block: 8rem 4rem;
+  }
+
+  .hero-haze {
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 252, 245, 0.94) 0%,
+      rgba(255, 250, 238, 0.86) 38%,
+      rgba(255, 247, 230, 0.42) 64%,
+      rgba(255, 245, 226, 0) 86%
+    );
+  }
+
+  .home__headline {
+    font-size: clamp(1.95rem, 8.4vw, 2.6rem);
+    letter-spacing: -0.028em;
+  }
+
+  .home__blurb {
+    margin-top: 1.25rem;
+    font-size: 0.97rem;
+  }
+
+  .home__actions {
+    margin-top: 1.6rem;
+    gap: 0.7rem;
+  }
+
+  .home__actions .btn {
+    padding-inline: 1.2rem;
+    font-size: 0.89rem;
+  }
+
+  /* The near foliage is decoration the phone does not have room for. */
+  .home__foliage--near,
+  .home__foliage--mid {
+    opacity: 0.55;
+  }
+}
+
+/* ── Scenes on small screens ──
+   Interior rooms keep their wall and their window but drop the furthest
+   decorative planes, which only add noise once they are cropped. */
+@media (max-width: 760px) {
+  .scene-layer[data-depth="0.78"],
+  .scene-layer[data-depth="0.76"],
+  .scene-layer[data-depth="0.8"],
+  .scene-layer[data-depth="0.75"] {
+    display: none;
+  }
+
+  .projects__signposts {
+    gap: 0.5rem;
+  }
+
+  .signpost__arm {
+    padding: 0.5rem 1.6rem 0.55rem 0.85rem;
+  }
+
+  .signpost__name {
+    font-size: 0.86rem;
+  }
+
+  .projects__vignette {
+    padding: 0.5rem;
+  }
+
+  .projects__stats,
+  .journal__stats {
+    gap: 1.1rem 1.6rem;
+  }
+
+  .projects__stats dt,
+  .journal__stats dt {
+    font-size: 1.3rem;
+  }
+}
+
+.home__still {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.home__still svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The video fades in over the painted still once it can actually play, so
+   the swap is never a flash of a different picture. */
+.home__video {
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-soft);
+}
+
+.home__video.is-playing {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__video {
+    display: none;
+  }
+}

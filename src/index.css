@@ -1,0 +1,221 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  }
+
+  html {
+    background: var(--dusk-deep);
+    scroll-behavior: auto;
+  }
+
+  body {
+    @apply font-body antialiased;
+    color: var(--ink);
+    background: transparent;
+    overflow-x: hidden;
+  }
+
+  /* Browser chrome dressed from the palette rather than left at defaults. */
+  ::selection {
+    background: var(--coral);
+    color: var(--cream);
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--coral);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  [data-tone="dark"] :focus-visible {
+    outline-color: var(--peach);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c9ab7c transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(74, 63, 53, 0.08);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c9ab7c;
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--coral);
+    background-clip: content-box;
+  }
+
+  /* Tabular figures wherever numbers are compared against each other. */
+  .tnum {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: from-font;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+  }
+}
+
+@layer components {
+  /* Skip link, visible the moment it takes focus. */
+  .skip-link {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    z-index: 100;
+    transform: translate(-50%, -140%);
+    padding: 0.7rem 1.4rem;
+    border-radius: 0 0 10px 10px;
+    background: var(--coral);
+    color: var(--cream);
+    font-weight: 600;
+    transition: transform 0.22s var(--ease-out-expo);
+  }
+  .skip-link:focus-visible {
+    transform: translate(-50%, 0);
+  }
+
+  /*
+    Buttons are carved objects, not rectangles with a radius: a wooden
+    press for the primary action, an ink outline for the secondary.
+  */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.82rem 1.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.94rem;
+    line-height: 1;
+    transition:
+      transform 0.28s var(--ease-out-expo),
+      box-shadow 0.28s var(--ease-out-expo),
+      background-color 0.28s var(--ease-soft);
+  }
+
+  .btn-wood {
+    background: linear-gradient(170deg, var(--coral-press) 0%, var(--coral-ink) 100%);
+    color: #fff7ec;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.3) inset,
+      0 3px 0 -1px #8d2f13,
+      0 10px 22px -10px rgba(209, 95, 58, 0.75);
+  }
+  .btn-wood:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.34) inset,
+      0 5px 0 -1px #8d2f13,
+      0 16px 30px -12px rgba(209, 95, 58, 0.8);
+  }
+  .btn-wood:active {
+    transform: translateY(1px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.2) inset,
+      0 1px 0 -1px #8d2f13,
+      0 6px 14px -8px rgba(209, 95, 58, 0.7);
+  }
+
+  .btn-ink {
+    border: 1.5px solid currentColor;
+    color: var(--on-ambient);
+    background: color-mix(in srgb, var(--ambient) 55%, transparent);
+  }
+  .btn-ink:hover {
+    transform: translateY(-2px);
+    background: color-mix(in srgb, var(--ambient) 80%, transparent);
+    box-shadow: 0 10px 22px -12px rgba(74, 63, 53, 0.55);
+  }
+
+  /* A line of hand-lettering pinned beside something in the scene. */
+  .annotation {
+    font-family: Fraunces, Georgia, serif;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-style: italic;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .measure {
+    max-width: var(--measure);
+  }
+}
+
+/* Ambient life that lives in the page rather than inside an SVG. */
+.bird-flight {
+  position: absolute;
+  left: 0;
+  animation-name: bird-cross;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  pointer-events: none;
+}
+
+@keyframes wing {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+
+.fireflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fireflies span {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(0.6px);
+  box-shadow: 0 0 10px 3px rgba(255, 215, 130, 0.55);
+  animation-name: firefly-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bird-flight,
+  .fireflies span {
+    animation: none !important;
+  }
+  .fireflies span {
+    opacity: 0.5;
+  }
+  .bird-flight {
+    display: none;
+  }
+}

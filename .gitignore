@@ -1,0 +1,21 @@
+node_modules
+dist
+dist-ssr
+
+# Local env and editor noise
+*.local
+.env
+.env.*
+!.env.example
+.vite
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Duplicate of public/resume.pdf, which is the copy the site actually serves
+/Deep_Resume (2).pdf
