@@ -58,10 +58,11 @@ Its last frame does not match its first, so `AmbientVideo` runs **two copies a
 hair out of phase and cross-fades through the seam** — a seamless loop with no
 re-encoding. Measured seam before the fix: mean ΔRGB 14.5, max 246.
 
-There is **no poster bitmap**. `src/scenes/MorningWindow.jsx` paints the same
-composition in SVG and sits underneath the video; the video fades in over it
-once it actually plays. That still is also what reduced-motion readers get —
-no video is mounted or decoded for them at all.
+**The landing page no longer uses this video.** The hero is the painted scene in
+`src/scenes/MorningWindow.jsx` (window over the valley, desk, sleeping cat), as
+every other section is. The video file is still in `public/videos/` but nothing
+references it, and the `AmbientVideo` crossfade-loop component was removed. The
+loader's progress follows fonts and page load, not the video.
 
 ### Only 3D element
 
@@ -70,6 +71,29 @@ bench whose head follows the pointer. Three.js is in its own lazy chunk and is
 only fetched on a wide, fine-pointer, non-reduced-motion viewport once the
 workshop scrolls into view. `RobotStill.jsx` is the painted fallback
 everywhere else.
+
+### Loading screen and soundtrack
+
+`src/components/shared/Loader.jsx` is a sunrise over the same valley and the
+same cat. Real load progress (fonts plus the hero clip's `readyState`) drives
+one CSS variable, `--p`, which the sky, sun, stars, ridge colours and village
+lamps all read. It never runs faster than 2.6 s, gives up waiting after 7 s,
+and then offers **Enter with sound** or **Enter quietly**. That click is also
+the user gesture browsers require before playing audio.
+
+It plays once per browser session and is skipped for reduced-motion readers.
+Add `?intro` to the URL to see it again. The page behind it is `inert`, scroll
+is locked (Lenis stopped plus `html.is-loading`), the hero intro waits for
+`entered` in `WorldProvider`, and deep links wait for it too.
+
+`src/audio/AmbientScore.js` is a generative score synthesised with the Web
+Audio API: no audio file. A slow pad holds each chord for 9 s while sparse
+plucked notes wander over it through a convolution reverb. It follows the day:
+a bright progression and open filter in the first three quarters of the
+scroll, a lower one with a closing filter as the sky darkens. The nav has a
+sound toggle; the score fades out over 1.1 s and suspends the context when
+muted or when the tab is hidden. Output was measured (RMS about 0.026 at
+`LEVEL` 0.5, since raised to 0.7); it has not been auditioned by ear.
 
 ## 3. Palette and type
 

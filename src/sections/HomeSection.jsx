@@ -1,21 +1,18 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Scene, { Layer, SceneArt, SceneContent } from "../world/Scene.jsx";
-import AmbientVideo from "../components/shared/AmbientVideo.jsx";
+import MorningWindow from "../scenes/MorningWindow.jsx";
 import { BirdFlight } from "../scenes/parts/creatures.jsx";
 import { LeafMass, Vine, Blossom } from "../scenes/parts/foliage.jsx";
-import MorningWindow from "../scenes/MorningWindow.jsx";
 import { intro } from "../data/profile.js";
 import { useWorld } from "../world/WorldProvider.jsx";
 import useReducedMotion from "../hooks/useReducedMotion.js";
 
 export default function HomeSection() {
   const root = useRef(null);
-  const { scrollTo } = useWorld();
+  const { scrollTo, entered } = useWorld();
   const reduced = useReducedMotion();
-  const [playing, setPlaying] = useState(false);
-  const onReady = useCallback(() => setPlaying(true), []);
 
   // The one authored moment on the page: the morning arriving. Everything
   // after this is either ambient or answers something the reader did.
@@ -28,6 +25,9 @@ export default function HomeSection() {
       gsap.set(".hero-line__inner", { yPercent: 118 });
       gsap.set([".hero-sub", ".hero-cta", ".hero-cue"], { opacity: 0 });
 
+      // Held back behind the loading screen; it plays as the screen lifts.
+      if (!entered) return;
+
       gsap
         .timeline({ delay: 0.25, defaults: { ease: "expo.out" } })
         .fromTo(".hero-haze", { opacity: 0 }, { opacity: 1, duration: 1.6, ease: "power2.out" }, 0)
@@ -36,24 +36,15 @@ export default function HomeSection() {
         .to(".hero-cta", { opacity: 1, y: 0, duration: 0.8, stagger: 0.09 }, "-=0.6")
         .to(".hero-cue", { opacity: 1, duration: 0.9 }, "-=0.3");
     },
-    { scope: root, dependencies: [reduced] }
+    { scope: root, dependencies: [reduced, entered] }
   );
 
   return (
     <Scene id="home" label="Home" className="home" travel={90}>
       <div ref={root} className="home__inner">
         <SceneArt>
-          {/* The painted morning sits underneath: it is what shows while
-              the clip loads, and what shows instead of it under reduced
-              motion. Same composition, same hand as the rest of the site. */}
           <div className="home__still">
             <MorningWindow />
-          </div>
-
-          <div className={`home__video ${playing ? "is-playing" : ""}`}>
-            {/* Framing is set in CSS so the crop can change at phone
-                width, where the sky has to carry the headline. */}
-            <AmbientVideo src="/videos/no-watermark.mp4" onReady={onReady} />
           </div>
 
           {/* Warm morning haze, brightest where the headline sits. It lifts

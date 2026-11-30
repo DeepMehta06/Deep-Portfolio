@@ -1,36 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { SECTIONS, useWorld } from "../../world/WorldProvider.jsx";
+import { useSound } from "../../audio/AudioProvider.jsx";
 
-/* A small dial that shows where in the day the reader currently is. */
-function DayDial({ progress }) {
-  const angle = -170 + progress * 160;
-  const night = progress > 0.74;
+function SoundIcon({ on }) {
   return (
-    <span className="day-dial" aria-hidden="true">
-      <svg viewBox="0 0 34 20" width="34" height="20" focusable="false">
-        <path d="M2 18 A 15 15 0 0 1 32 18" fill="none" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.2" strokeLinecap="round" />
-        <g transform={`rotate(${angle} 17 18)`}>
-          <circle cx="17" cy="3.5" r={night ? 3 : 3.4} fill={night ? "#e8e2cf" : "var(--coral)"} />
-          {night && <circle cx="18.6" cy="2.4" r="2.6" fill="var(--cream)" />}
-        </g>
-      </svg>
-    </span>
+    <svg viewBox="0 0 22 20" width="21" height="19" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 8 H6.5 L11.5 4 V16 L6.5 12 H3 Z" />
+      {on ? (
+        <>
+          <path className="sound-wave sound-wave--1" d="M14.6 7.6 C16 9 16 11 14.6 12.4" />
+          <path className="sound-wave sound-wave--2" d="M17.2 5.2 C19.9 7.8 19.9 12.2 17.2 14.8" />
+        </>
+      ) : (
+        <path d="M15 7.5 L20 12.5 M20 7.5 L15 12.5" />
+      )}
+    </svg>
   );
 }
 
 export default function WorldNav() {
-  const { activeId, scrollTo, progressRef } = useWorld();
+  const { activeId, scrollTo } = useWorld();
+  const { on, toggle } = useSound();
   const [open, setOpen] = useState(false);
-  const [dial, setDial] = useState(0);
   const panelRef = useRef(null);
   const toggleRef = useRef(null);
-
-  // The dial only needs a few steps, so it samples rather than tracking
-  // every frame.
-  useEffect(() => {
-    const id = setInterval(() => setDial(progressRef.current), 180);
-    return () => clearInterval(id);
-  }, [progressRef]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -73,47 +66,58 @@ export default function WorldNav() {
         }}
       >
         <span className="font-display">Deep Mehta</span>
-        <DayDial progress={dial} />
       </a>
 
-      <nav className="world-nav__pill" aria-label="Sections of this page">
-        <ul>
-          {SECTIONS.map((s) => (
-            <li key={s.id}>
-              <a
-                href={s.id === "home" ? "/" : `/#${s.id}`}
-                aria-current={activeId === s.id ? "true" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go(s.id);
-                }}
-              >
-                {s.nav}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="world-nav__right">
+        <nav className="world-nav__pill" aria-label="Sections of this page">
+          <ul>
+            {SECTIONS.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={s.id === "home" ? "/" : `/#${s.id}`}
+                  aria-current={activeId === s.id ? "true" : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go(s.id);
+                  }}
+                >
+                  {s.nav}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-      <button
-        ref={toggleRef}
-        type="button"
-        className="world-nav__toggle"
-        aria-expanded={open}
-        aria-controls="world-nav-panel"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-        <svg viewBox="0 0 22 16" width="22" height="16" aria-hidden="true" focusable="false">
-          <path
-            d={open ? "M3 2 L19 14 M19 2 L3 14" : "M2 3 H20 M2 8 H20 M2 13 H14"}
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </svg>
-      </button>
+        <button
+          type="button"
+          className={`world-nav__round world-nav__sound ${on ? "is-on" : ""}`}
+          aria-pressed={on}
+          onClick={toggle}
+        >
+          <span className="sr-only">Soundtrack</span>
+          <SoundIcon on={on} />
+        </button>
+
+        <button
+          ref={toggleRef}
+          type="button"
+          className="world-nav__round world-nav__toggle"
+          aria-expanded={open}
+          aria-controls="world-nav-panel"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          <svg viewBox="0 0 22 16" width="22" height="16" aria-hidden="true" focusable="false">
+            <path
+              d={open ? "M3 2 L19 14 M19 2 L3 14" : "M2 3 H20 M2 8 H20 M2 13 H14"}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </svg>
+        </button>
+      </div>
 
       <div
         id="world-nav-panel"

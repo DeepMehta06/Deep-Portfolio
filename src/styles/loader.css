@@ -1,0 +1,209 @@
+/* ───────────────────────── The sunrise loading screen ─────────────────────────
+   Everything here is driven by one number, --p, running 0 to 1 as the page
+   loads. The script writes it; the sky, the sun, the stars, the ridge colours
+   and the village lamps all read it. */
+
+html.is-loading {
+  overflow: hidden;
+}
+
+.loader {
+  --p: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  background: #0b0b1a;
+  color: #fbf3e4;
+}
+
+.loader__sky {
+  position: absolute;
+  inset: 0;
+}
+
+.loader__sky--night {
+  background: linear-gradient(to bottom, #0b0b1a 0%, #1b1b34 58%, #2d2a47 100%);
+}
+
+/* The sky never gets brighter than a pre-dawn blue at the top, so cream
+   type stays readable the whole way up; the warmth gathers at the horizon. */
+.loader__sky--dawn {
+  background: linear-gradient(to bottom, #4a5a85 0%, #8a7f9f 40%, #e9a57a 68%, #f8d3a0 100%);
+  opacity: var(--p);
+}
+
+.loader__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.loader__stars {
+  opacity: calc(1 - var(--p) * 1.3);
+}
+
+.loader__sun {
+  transform: translateY(calc((1 - var(--p)) * 340px));
+}
+
+.loader__sun-glow {
+  opacity: calc(0.2 + var(--p) * 0.8);
+}
+
+
+.loader__ridge--far {
+  fill: color-mix(in srgb, #1a1a30 calc((1 - var(--p)) * 100%), #5d6a8f);
+}
+.loader__ridge--mid {
+  fill: color-mix(in srgb, #13132a calc((1 - var(--p)) * 100%), #3f4768);
+}
+.loader__ridge--near {
+  fill: color-mix(in srgb, #0d0d1c calc((1 - var(--p)) * 100%), #2a2d48);
+}
+
+.loader__village path,
+.loader__village rect:not(.loader__lit) {
+  fill: color-mix(in srgb, #0d0d1c calc((1 - var(--p)) * 100%), #2a2d48);
+}
+
+/* The lamps go out as the day comes up. */
+.loader__lit {
+  fill: #ffd58e;
+  opacity: calc(1 - var(--p) * 0.85);
+}
+
+.loader__cat path,
+.loader__cat circle {
+  fill: #0a0a16;
+}
+.loader__cat path[fill="none"] {
+  fill: none;
+  stroke: #0a0a16;
+}
+
+.loader__bloom {
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6e2 0%, #ffeccb 42%, rgba(255, 236, 203, 0) 70%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader__ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(3.5rem, 11vh, 7rem) var(--gutter) 0;
+  text-align: center;
+}
+
+.loader__name {
+  font-size: clamp(2.3rem, 1.3rem + 4.4vw, 4rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #fdf6e6;
+  text-shadow: 0 2px 28px rgba(8, 8, 22, 0.6);
+}
+
+.loader__line {
+  margin-top: 0.9rem;
+  font-size: 1.02rem;
+  color: #eadfcf;
+  text-shadow: 0 1px 14px rgba(8, 8, 22, 0.6);
+}
+
+.loader__bar {
+  display: block;
+  width: 7.5rem;
+  height: 2px;
+  margin-top: 1.3rem;
+  border-radius: 2px;
+  background: rgba(251, 243, 228, 0.22);
+  overflow: hidden;
+  transition: opacity 0.5s var(--ease-soft);
+}
+
+.loader__bar i {
+  display: block;
+  height: 100%;
+  background: var(--peach);
+  transform-origin: left;
+  transform: scaleX(var(--p));
+}
+
+.loader__ui.is-ready .loader__bar {
+  opacity: 0;
+}
+
+.loader__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.9rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.8s var(--ease-soft),
+    transform 0.8s var(--ease-out-expo),
+    visibility 0s 0.8s;
+}
+
+.loader__ui.is-ready .loader__actions {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.loader__quiet {
+  color: #fbf3e4;
+  border: 1.5px solid rgba(251, 243, 228, 0.6);
+  background: rgba(14, 14, 32, 0.3);
+}
+.loader__quiet:hover {
+  transform: translateY(-2px);
+  background: rgba(251, 243, 228, 0.14);
+}
+
+.loader__hint {
+  margin-top: 1.4rem;
+  max-width: 24rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #d9cdbc;
+  text-shadow: 0 1px 10px rgba(8, 8, 22, 0.6);
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-soft) 0.3s;
+}
+
+.loader__ui.is-ready .loader__hint {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .loader__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: min(18rem, 100%);
+  }
+  .loader__actions .btn {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    display: none;
+  }
+}

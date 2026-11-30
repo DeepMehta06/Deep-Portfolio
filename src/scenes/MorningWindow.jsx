@@ -5,19 +5,13 @@ import { SleepingCat } from "./parts/creatures.jsx";
 const WIN = { x: 96, y: 108, w: 1248, h: 548 };
 
 /**
- * The morning desk, drawn.
- *
- * This is the same composition as the hero video — window, valley, desk,
- * cat — in the page's own hand. It sits behind the video, which means it
- * is what shows while the clip is still arriving, and it is what shows
- * instead of the clip under reduced motion. The old poster frame was a
- * 1.5 MB PNG of a different scene entirely; this is about 1% of that and
- * actually matches.
+ * The morning desk, painted: window over the valley, the desk, the sleeping
+ * cat. This is the landing page's picture, in the same hand as every other
+ * scene on the site.
  */
 export default function MorningWindow() {
   return (
     <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
-      {/* the valley, seen through the glass */}
       <clipPath id="morning-view">
         <rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} />
       </clipPath>
@@ -43,7 +37,6 @@ export default function MorningWindow() {
           />
         </g>
 
-        {/* the river */}
         <path
           d={`M${WIN.x - 20} ${WIN.y + 374} C ${WIN.x + 260} ${WIN.y + 350}, ${WIN.x + 420} ${WIN.y + 404}, ${WIN.x + 700} ${WIN.y + 382}
               C ${WIN.x + 960} ${WIN.y + 362}, ${WIN.x + 1120} ${WIN.y + 406}, ${WIN.x + 1290} ${WIN.y + 386}
@@ -54,7 +47,6 @@ export default function MorningWindow() {
           filter="url(#wet-soft)"
         />
 
-        {/* the hill town */}
         <g opacity="0.95">
           {[
             [170, 352, 58, 46], [246, 344, 46, 38], [312, 358, 64, 50], [404, 348, 50, 40],
@@ -72,7 +64,6 @@ export default function MorningWindow() {
               chimney={i % 4 === 0}
             />
           ))}
-          {/* the bell tower that anchors the view */}
           <g transform={`translate(${WIN.x + 580} ${WIN.y + 398})`}>
             <rect x="-17" y="-128" width="34" height="128" fill="url(#g-plaster)" filter="url(#wet-soft)" />
             <rect x="-17" y="-128" width="10" height="128" fill="#000" opacity="0.08" />
@@ -87,7 +78,6 @@ export default function MorningWindow() {
           <Tree x={WIN.x + 900} y={WIN.y + 402} scale={0.46} seed={1203} />
         </g>
 
-        {/* near bank, just below the sill */}
         <path
           d={`M${WIN.x - 20} ${WIN.y + 430} C ${WIN.x + 300} ${WIN.y + 408}, ${WIN.x + 700} ${WIN.y + 444}, ${WIN.x + 1290} ${WIN.y + 418}
               L ${WIN.x + 1290} ${WIN.y + 480} L ${WIN.x - 20} ${WIN.y + 480} Z`}
@@ -98,16 +88,13 @@ export default function MorningWindow() {
         <Bush x={WIN.x + 620} y={WIN.y + 456} w={96} h={44} seed={1207} />
         <Bush x={WIN.x + 1040} y={WIN.y + 460} w={104} h={46} seed={1209} />
 
-        {/* morning haze banked in the valley */}
         <rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} fill="var(--light-warm)" opacity="0.2" />
         <rect x={WIN.x} y={WIN.y + WIN.h * 0.45} width={WIN.w} height={WIN.h * 0.55} fill="#fdf2dd" opacity="0.22" filter="url(#far-deep)" />
       </g>
 
-      {/* the room, around the opening */}
       <Wall x={-600} y={-500} w={2700} h={1120} holes={[WIN]} />
       <WindowFrame {...WIN} cols={4} rows={2} frame={20} />
 
-      {/* vines over the window head */}
       <g>
         <Vine from={[40, 60]} p1={[230, 176]} p2={[400, 36]} to={[600, 132]} leaves={16} scale={1.5} seed={1211} origin="40px 60px" />
         <Vine from={[1420, 48]} p1={[1230, 168]} p2={[1070, 26]} to={[880, 124]} leaves={14} scale={1.45} seed={1213} origin="1420px 48px" />
@@ -116,16 +103,13 @@ export default function MorningWindow() {
         <Blossom x={1140} y={112} scale={2.1} />
       </g>
 
-      {/* the desk */}
       <rect x="-200" y="688" width="1900" height="26" rx="4" fill="url(#g-timber)" />
       <rect x="-200" y="688" width="1900" height="6" fill="#dba76f" opacity="0.65" />
       <rect x="-200" y="714" width="1900" height="12" fill="#000" opacity="0.16" />
       <rect x="-200" y="726" width="1900" height="220" fill="#9a7449" />
       <rect x="-200" y="726" width="1900" height="220" fill="url(#g-floorfade)" opacity="0.3" />
-      {/* light pooling on the desktop */}
       <path d="M180 694 L 1180 694 L 1320 820 L 60 820 Z" fill="var(--light-warm)" opacity="0.2" filter="url(#far-deep)" />
 
-      {/* what is on it */}
       <BookStack x={92} y={688} count={4} seed={1215} maxW={104} />
       <Mug x={300} y={666} scale={1.15} steam />
       <Laptop x={620} y={688} scale={1.25} seed={1217} id="morning" />

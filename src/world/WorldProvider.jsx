@@ -1,7 +1,24 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { applyDay, sampleDay } from "./dayCycle.js";
-import useReducedMotion from "../hooks/useReducedMotion.js";
+import useReducedMotion, { prefersReducedMotion } from "../hooks/useReducedMotion.js";
+
+const SEEN_KEY = "dm-entered";
+
+/*
+  The loading screen plays once per browser session. It is skipped for
+  reduced-motion readers, and a reload within the same session goes straight
+  to the page. Add ?intro to the URL to see it again.
+*/
+function introAlreadySeen() {
+  if (prefersReducedMotion()) return true;
+  try {
+    if (new URLSearchParams(window.location.search).has("intro")) return false;
+    return window.sessionStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export const SECTIONS = [
   { id: "home", label: "Home", nav: "Home" },
@@ -27,6 +44,16 @@ export default function WorldProvider({ children, lenisRef }) {
   const progressRef = useRef(0);
   const reduced = useReducedMotion();
   const phaseIdRef = useRef("morning");
+  const [entered, setEntered] = useState(introAlreadySeen);
+
+  const enter = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      /* private mode: the intro simply plays again next time */
+    }
+    setEntered(true);
+  }, []);
 
   // Drive the atmosphere straight from scroll position on the ticker, with no
   // React state in the hot path. Only the coarse phase name is lifted into
@@ -95,8 +122,8 @@ export default function WorldProvider({ children, lenisRef }) {
   );
 
   const value = useMemo(
-    () => ({ activeId, phaseId, scrollTo, reduced, progressRef, lenisRef }),
-    [activeId, phaseId, scrollTo, reduced, lenisRef]
+    () => ({ activeId, phaseId, scrollTo, reduced, progressRef, lenisRef, entered, enter }),
+    [activeId, phaseId, scrollTo, reduced, lenisRef, entered, enter]
   );
 
   return <WorldContext.Provider value={value}>{children}</WorldContext.Provider>;

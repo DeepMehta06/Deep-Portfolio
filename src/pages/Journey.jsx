@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import Loader from "../components/shared/Loader.jsx";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Sky from "../world/Sky.jsx";
 import WorldDefs from "../scenes/parts/WorldDefs.jsx";
@@ -17,13 +18,15 @@ import WorldFooter from "../components/shared/WorldFooter.jsx";
 
 export default function Journey() {
   const { hash } = useLocation();
-  const { scrollTo } = useWorld();
+  const { scrollTo, entered } = useWorld();
+  const [loaderOpen, setLoaderOpen] = useState(() => !entered);
 
   // Deep links and the browser's back button both land on a section rather
-  // than at the top of the page.
+  // than at the top of the page. A deep link waits for the loading screen,
+  // since the scroll lock holds the page still until the reader enters.
   useEffect(() => {
     const id = hash.replace("#", "");
-    if (!id) return undefined;
+    if (!id || !entered) return undefined;
     let cancelled = false;
     // Wait for the webfont before measuring: Fraunces is a good deal taller
     // than the fallback, and scrolling first lands you in the wrong place.
@@ -40,7 +43,7 @@ export default function Journey() {
     return () => {
       cancelled = true;
     };
-  }, [hash, scrollTo]);
+  }, [hash, scrollTo, entered]);
 
   useEffect(() => {
     const onHash = () => {
@@ -69,6 +72,7 @@ export default function Journey() {
         <ContactSection />
       </main>
       <WorldFooter />
+      {loaderOpen && <Loader onDone={() => setLoaderOpen(false)} />}
     </>
   );
 }
