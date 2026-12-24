@@ -106,14 +106,12 @@ Add `?intro` to the URL to see it again. The page behind it is `inert`, scroll
 is locked (Lenis stopped plus `html.is-loading`), the hero intro waits for
 `entered` in `WorldProvider`, and deep links wait for it too.
 
-`src/audio/AmbientScore.js` is a generative score synthesised with the Web
-Audio API: no audio file. A slow pad holds each chord for 9 s while sparse
-plucked notes wander over it through a convolution reverb. It follows the day:
-a bright progression and open filter in the first three quarters of the
-scroll, a lower one with a closing filter as the sky darkens. The nav has a
-sound toggle, which is the only way the score starts; it fades out over 1.1 s and suspends the context when
-muted or when the tab is hidden. Output was measured (RMS about 0.026 at
-`LEVEL` 0.5, since raised to 0.7); it has not been auditioned by ear.
+The soundtrack is one looping file, `public/audio/soft-piano.mp3` ("Soft Piano"
+by NastelBom, Pixabay Content License, registered with Content ID), played by an
+`<audio>` element in `src/audio/AudioProvider.jsx`. The nav toggle is the only
+way it starts, nothing is downloaded before that, and it pauses when the tab is
+hidden. It replaced a score synthesised with the Web Audio API, which crackled
+on Deep's phone.
 
 ## 3. Palette and type
 

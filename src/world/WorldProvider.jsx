@@ -52,8 +52,8 @@ export default function WorldProvider({ children, lenisRef }) {
     setEntered(true);
   }, []);
 
-  // The hour of the day lives in a ref, read by the sky and the soundtrack on
-  // their own schedule, so scrolling never re-renders React. It is anchored to
+  // The hour of the day lives in a ref, read by the sky on
+  // its own schedule, so scrolling never re-renders React. It is anchored to
   // the sections rather than to page length: each one is reached at its own
   // hour however long the content above it grows.
   useEffect(() => {
