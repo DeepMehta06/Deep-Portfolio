@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Emblem from "./Emblem.jsx";
+import GitHubLink from "./GitHubLink.jsx";
 import useSidewaysPin from "../../hooks/useSidewaysPin.js";
 import { useWorld } from "../../world/WorldProvider.jsx";
 
@@ -82,9 +83,12 @@ export default function Gallery({ projects, onOpen }) {
                 <p className="trail__tagline">{p.tagline}</p>
                 <div className="trail__foot">
                   <span className="trail__period tnum">{p.period}</span>
-                  <button type="button" className="trail__open" onClick={() => onOpen(p.id)}>
-                    Open the journal<span className="sr-only"> for {p.name}</span>
-                  </button>
+                  <div className="trail__actions">
+                    <button type="button" className="trail__open" onClick={() => onOpen(p.id)}>
+                      Open the journal<span className="sr-only"> for {p.name}</span>
+                    </button>
+                    <GitHubLink project={p} />
+                  </div>
                 </div>
               </article>
             </li>

@@ -109,84 +109,6 @@ export function LibraryBuilding({ active = false }) {
   );
 }
 
-/** Aarogya Sampark — a village health post that works with or without a signal. */
-export function ClinicBuilding({ active = false }) {
-  return (
-    <g className={`place ${active ? "is-active" : ""}`}>
-      <g className="place__body">
-        <ellipse cx="124" cy="236" rx="116" ry="12" fill="#6b5236" opacity="0.26" />
-
-        <rect x="34" y="124" width="178" height="112" fill="url(#g-plaster)" filter="url(#wet-soft)" />
-        <rect x="34" y="124" width="40" height="112" fill="#000" opacity="0.07" />
-        <path d="M22 124 L 123 74 L 224 124 Z" fill="#9aa88f" filter="url(#wet-soft)" />
-        <path d="M22 124 L 123 74 L 123 124 Z" fill="#fff" opacity="0.12" />
-
-        {/* a striped awning over the open counter */}
-        <g transform="translate(60 136)">
-          <path d="M0 0 L 128 0 L 140 30 L -12 30 Z" fill="#d9ab7e" filter="url(#wet-soft)" />
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <path key={i} d={`M${i * 22} 0 L ${i * 22 + 11} 0 L ${i * 22 + 17} 30 L ${i * 22 + 5} 30 Z`} fill="#c7705a" opacity="0.85" />
-          ))}
-          <path d="M-12 30 L 140 30 L 140 35 L -12 35 Z" fill="var(--timber-deep)" />
-        </g>
-
-        {/* counter, with a tablet on a stand and a stool */}
-        <rect x="52" y="196" width="144" height="12" rx="2" fill="url(#g-timber)" />
-        <rect x="52" y="208" width="144" height="5" fill="#000" opacity="0.15" />
-        <g transform="translate(96 174)">
-          <rect x="-14" y="-2" width="28" height="4" rx="2" fill="#8d959b" />
-          <rect x="-2" y="-16" width="4" height="16" fill="#8d959b" />
-          <g transform="rotate(-8)">
-            <rect x="-17" y="-38" width="34" height="24" rx="2.5" fill="#39434c" />
-            <rect x="-14.5" y="-35.5" width="29" height="19" rx="1.5" fill="#5e8a94" className="place__screen" />
-            <rect x="-11" y="-32" width="15" height="2.6" rx="1.3" fill="#d9ecef" opacity="0.9" />
-            <rect x="-11" y="-27" width="22" height="2" rx="1" fill="#d9ecef" opacity="0.6" />
-            <rect x="-11" y="-23" width="18" height="2" rx="1" fill="#d9ecef" opacity="0.45" />
-          </g>
-        </g>
-
-        {/* the signal that may or may not be there */}
-        <g className="place__signal" transform="translate(166 158)" opacity="0.8">
-          {[0, 1, 2].map((i) => (
-            <path
-              key={i}
-              d={`M-${7 + i * 7} 0 A ${7 + i * 7} ${7 + i * 7} 0 0 1 ${7 + i * 7} 0`}
-              fill="none"
-              stroke="var(--sage)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              opacity={0.85 - i * 0.22}
-              style={{ animation: `signal-pulse 3.4s ease-in-out ${i * 0.4}s infinite` }}
-            />
-          ))}
-          <circle cy="2" r="2.4" fill="var(--sage)" />
-        </g>
-
-        <rect x="34" y="124" width="178" height="112" fill="none" stroke="#c9b495" strokeWidth="1.5" opacity="0.5" />
-        <g>
-          <rect x="52" y="146" width="26" height="30" rx="1.5" fill="#43566a" />
-          <rect x="52" y="146" width="26" height="30" rx="1.5" fill="var(--lamp)" className="place__glow-fill" />
-          <rect x="52" y="146" width="26" height="30" rx="1.5" fill="none" stroke="url(#g-timber)" strokeWidth="3" />
-          <rect x="63.8" y="146" width="2.4" height="30" fill="url(#g-timber)" />
-        </g>
-
-        <Lantern x={212} y={150} scale={0.8} lit hang={16} delay={1.4} />
-      </g>
-
-      {/* bench under the awning */}
-      <g transform="translate(224 214)">
-        <rect width="44" height="5" rx="2" fill="url(#g-timber)" />
-        <rect x="4" y="5" width="4" height="16" fill="var(--timber-deep)" />
-        <rect x="36" y="5" width="4" height="16" fill="var(--timber-deep)" />
-      </g>
-
-      <Bush x={214} y={236} w={62} h={38} seed={311} />
-      <PottedPlant x={30} y={236} scale={0.85} seed={313} />
-      <Grass x={70} y={238} w={140} count={20} seed={315} h={10} />
-    </g>
-  );
-}
-
 /** KrushiUnnati — a farm whose yield and whose price are both decided on-site. */
 export function FarmBuilding({ active = false }) {
   return (
@@ -292,6 +214,5 @@ export const PLACES = {
   causaltwin: TwinMills,
   signbridge: BridgeCrossing,
   pixie: LibraryBuilding,
-  "aarogya-sampark": ClinicBuilding,
   krushiunnati: FarmBuilding,
 };

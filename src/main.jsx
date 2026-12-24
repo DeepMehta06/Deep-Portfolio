@@ -9,6 +9,7 @@ import "./index.css";
 import "./styles/scenes.css";
 import "./styles/ui.css";
 import "./styles/sections.css";
+import "./styles/greeter.css";
 import "./styles/loader.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(

@@ -1,0 +1,243 @@
+/*
+  The welcome on the first page. Laptops get a monitor on the desk; phones get a
+  short card that can be closed.
+
+  For the monitor, --u is one unit of the desk drawing (1440 x 900, cropped like
+  the SVG: centred both ways), so the stand lands between the notebook and the
+  plant at any window shape. --px is one art pixel of the portrait, kept to
+  whole screen pixels so it stays crisp.
+*/
+
+.greeter-stage {
+  position: absolute;
+  inset: 0;
+  container: greeter / size;
+}
+
+.monitor {
+  --u: max(0.069445cqw, 0.11112cqh);
+  --px: 3px;
+  --rows-shown: 63;
+  position: absolute;
+  left: calc(50cqw + (985 - 720) * var(--u));
+  bottom: calc(50cqh - (694 - 450) * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(330 * var(--u));
+}
+@supports (width: round(down, 5px, 1px)) {
+  .monitor {
+    --px: max(2px, round(down, calc(3.8 * var(--u)), 1px));
+  }
+}
+
+.monitor__case {
+  width: 100%;
+  height: calc(276 * var(--u));
+  padding: calc(10 * var(--u)) calc(10 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background:
+    radial-gradient(circle at 50% calc(100% - 10 * var(--u)), #9fd08a 0 calc(3 * var(--u)), transparent calc(3.6 * var(--u))),
+    linear-gradient(170deg, #5a524b, #2f2a26 60%);
+  box-shadow:
+    0 1px 0 rgba(255, 244, 222, 0.35) inset,
+    0 calc(14 * var(--u)) calc(28 * var(--u)) calc(-12 * var(--u)) rgba(58, 40, 24, 0.55);
+}
+.monitor__neck {
+  width: calc(44 * var(--u));
+  height: calc(34 * var(--u));
+  background: linear-gradient(90deg, #3a3430, #5a524b 45%, #2f2a26);
+}
+.monitor__base {
+  width: calc(128 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: 50% 50% 8px 8px / 90% 90% 4px 4px;
+  background: linear-gradient(#5a524b, #2f2a26);
+  box-shadow: 0 calc(5 * var(--u)) calc(9 * var(--u)) calc(-3 * var(--u)) rgba(58, 40, 24, 0.5);
+}
+
+.monitor__screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(3 * var(--u));
+  background: #26303a;
+}
+.monitor__picture {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, #8aa06c 0 calc(3 * var(--px)), #a9bd84 0 calc(4 * var(--px)), transparent 0),
+    linear-gradient(#cbe0e6, #f7ead0);
+}
+
+.monitor__speech {
+  position: absolute;
+  right: calc(12 * var(--u));
+  top: 22%;
+  width: calc(100% - 39 * var(--px) - 20 * var(--u));
+  padding: 0.5em 0.3em 0.55em;
+  background: #fdf7ea;
+  color: var(--ink);
+  text-align: center;
+  font-size: calc(13 * var(--u));
+  box-shadow:
+    0 -3px 0 0 #2b1c16,
+    0 3px 0 0 #2b1c16,
+    -3px 0 0 0 #2b1c16,
+    3px 0 0 0 #2b1c16;
+}
+.monitor__hello {
+  font-family: var(--font-display);
+  font-size: 2.2em;
+  line-height: 1;
+}
+.monitor__line {
+  margin-top: 0.3em;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+/* When the window is too narrow or tall to show that end of the desk, the
+   monitor stands in the bottom corner instead. */
+@container greeter (max-width: 899px) or (max-aspect-ratio: 4/3) {
+  .monitor {
+    --u: 0.8px;
+    --px: 2px;
+    left: auto;
+    right: 1rem;
+    bottom: 1.25rem;
+    width: 17rem;
+  }
+  .monitor__case {
+    height: 10.5rem;
+  }
+}
+
+/* ── the portrait, shared by both ── */
+
+.pixel {
+  width: calc(var(--cols) * var(--px));
+  height: calc(var(--rows-shown) * var(--px));
+  overflow: hidden;
+  position: relative;
+}
+.pixel__frame {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(var(--rows) * var(--px));
+}
+.monitor .pixel {
+  position: absolute;
+  left: calc(-4 * var(--px));
+  bottom: var(--px);
+}
+
+/* A wave of two swings, then a rest with the hand up, and one blink. */
+.pixel__frame--armLeft,
+.pixel__frame--armRight,
+.pixel__frame--blink {
+  opacity: 0;
+}
+.pixel__frame--armLeft {
+  animation: greet-left 4s steps(1, end) infinite;
+}
+.pixel__frame--armMid {
+  animation: greet-mid 4s steps(1, end) infinite;
+}
+.pixel__frame--armRight {
+  animation: greet-right 4s steps(1, end) infinite;
+}
+.pixel__frame--blink {
+  animation: greet-blink 4s steps(1, end) infinite;
+}
+
+@keyframes greet-left {
+  0% { opacity: 1; }
+  7% { opacity: 0; }
+  28% { opacity: 1; }
+  35%, 100% { opacity: 0; }
+}
+@keyframes greet-mid {
+  0% { opacity: 0; }
+  7% { opacity: 1; }
+  14% { opacity: 0; }
+  21% { opacity: 1; }
+  28% { opacity: 0; }
+  35% { opacity: 1; }
+  42% { opacity: 0; }
+  49%, 100% { opacity: 1; }
+}
+@keyframes greet-right {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  21% { opacity: 0; }
+  42% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+@keyframes greet-blink {
+  0% { opacity: 0; }
+  76% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+
+/* ── phones: waist-up, standing on the card's bottom edge ── */
+
+.welcome {
+  --px: 2px;
+  --rows-shown: 45;
+  --edge: #2b1c16;
+  position: absolute;
+  z-index: 4;
+  right: 0.75rem;
+  bottom: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 4px;
+  padding: 0.4rem 2.1rem 0 0.5rem;
+  background: #fdf7ea;
+  color: var(--ink);
+  box-shadow:
+    0 -4px 0 0 var(--edge),
+    0 4px 0 0 var(--edge),
+    -4px 0 0 0 var(--edge),
+    4px 0 0 0 var(--edge),
+    8px 10px 0 0 rgba(43, 28, 22, 0.2);
+}
+.welcome .pixel {
+  align-self: flex-end;
+}
+.welcome__hello {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1;
+}
+.welcome__line {
+  max-width: 8.5rem;
+  margin-top: 0.25rem;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.welcome__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--ink-soft);
+}
+.welcome__close:hover {
+  color: var(--coral-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel__frame {
+    animation: none !important;
+  }
+}

@@ -303,29 +303,4 @@ export const moreProjects = [
       }
     ]
   },
-  {
-    id: "aarogya-sampark",
-    name: "Aarogya Sampark",
-    tagline: "Offline clinical support for rural health workers",
-    period: "Apr 2026 — AIRAVAT 3.0 Hackathon",
-    place: "The village clinic",
-    description:
-      "An offline-first PWA with a two-stage inference pipeline: ONNX Runtime Web for on-device inference when there's no connection, Llama-2-70B for richer synthesis when there is. Three WHO-grounded clinical agents run across six regional languages.",
-    problem:
-      "A health worker in a village with no signal still has to make a triage decision. Any tool that assumes a connection is useless exactly when it is needed most.",
-    architecture: [
-      "Offline-first PWA, installable and usable with no connection",
-      "ONNX Runtime Web for on-device inference in the offline path",
-      "Llama-2-70B for richer synthesis when a connection is available",
-      "Three WHO-grounded clinical agents across six regional languages",
-    ],
-    build:
-      "The two-stage pipeline degrades instead of failing: the same question routes to on-device inference or to the larger model depending on connectivity, and the worker sees an answer either way.",
-    stats: [
-      { value: "3", label: "clinical agents" },
-      { value: "6", label: "regional languages" },
-    ],
-    tags: ["ONNX Runtime Web", "Llama-2-70B", "Offline-first PWA", "WHO-grounded agents"],
-    links: [],
-  },
 ];

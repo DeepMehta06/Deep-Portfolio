@@ -140,6 +140,10 @@ Display face is Gambarino (one weight), body is Synonym, both from Fontshare and
 
 Skills are exactly the four groups on the resume. The aerosol and isotope work is unpublished: the site describes method only, with no results or dataset names.
 
+### Welcome card
+
+`components/greeter/` holds the waving pixel portrait of Deep: a monitor on the morning desk on laptops (`Greeter.jsx`), a short closable card on phones (`WelcomeCard.jsx`). Both appear once the loading screen has lifted. The art is plain text in `sprite.js`, one letter per pixel; styles are in `styles/greeter.css`. The photos it was drawn from are not part of the repository.
+
 ## 4. Structure
 
 ```
@@ -170,9 +174,8 @@ already on the site. Nothing has been upgraded or invented.
   articles, so the section renders an honest empty state. The file documents
   the entry shape for when there are.
 - `src/data/projects.js` features ArchLens, CausalTwin and SignBridge, each
-  linked to its public repository. Pixie, Aarogya Sampark and KrushiUnnati sit
-  under "Earlier along the path"; Aarogya Sampark has no link because no public
-  repository was found.
+  linked to its public repository. Every other project is in the postcard
+  gallery. Aarogya Sampark was removed at Deep's request.
 - "Quasar 4.0" and "IIT Hyderabad" come from the earlier site; the resume lists
   both wins without those names.
 - ISRO appears as one of two internships. It is not the site's visual theme.

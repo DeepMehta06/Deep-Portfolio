@@ -108,18 +108,6 @@ const ART = {
       <path d="M140 76 l10 11 l18 -21" fill="none" stroke={CREAM} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
-  "aarogya-sampark": (
-    <>
-      <Ground sky="#d9e7da" far="#a3bd9a" land="#8fa872" />
-      <path d="M62 62 L 108 30 L 154 62 Z" fill={RUST} />
-      <rect x="70" y="62" width="76" height="48" fill={CREAM} />
-      <path d="M108 68 v22 M97 79 h22" stroke={RUST} strokeWidth="7" strokeLinecap="round" />
-      <rect x="126" y="86" width="12" height="24" fill={WOOD} />
-      <path d="M180 60 a16 16 0 0 1 22 0 M172 51 a28 28 0 0 1 38 0" fill="none" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="191" cy="69" r="4" fill={INK} />
-      <path d="M170 34 L 214 80" stroke={RUST} strokeWidth="4" strokeLinecap="round" />
-    </>
-  ),
 };
 
 export default function Emblem({ id }) {

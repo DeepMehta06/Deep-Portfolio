@@ -3,16 +3,20 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Scene, { Layer, SceneArt, SceneContent } from "../world/Scene.jsx";
 import MorningWindow from "../scenes/MorningWindow.jsx";
+import Greeter from "../components/greeter/Greeter.jsx";
+import WelcomeCard from "../components/greeter/WelcomeCard.jsx";
 import { BirdFlight } from "../scenes/parts/creatures.jsx";
 import { LeafMass, Vine, Blossom } from "../scenes/parts/foliage.jsx";
 import { intro } from "../data/profile.js";
 import { useWorld } from "../world/WorldProvider.jsx";
 import useReducedMotion from "../hooks/useReducedMotion.js";
+import useMediaQuery from "../hooks/useMediaQuery.js";
 
 export default function HomeSection() {
   const root = useRef(null);
   const { scrollTo, entered } = useWorld();
   const reduced = useReducedMotion();
+  const phone = useMediaQuery("(max-width: 600px), (pointer: coarse) and (max-height: 500px)");
 
   // The one authored moment on the page: the morning arriving. Everything
   // after this is either ambient or answers something the reader did.
@@ -58,6 +62,13 @@ export default function HomeSection() {
               <BirdFlight count={3} top={16} duration={62} delay={6} seed={11} />
               <BirdFlight count={5} top={25} duration={86} delay={34} seed={29} />
             </>
+          )}
+
+          {/* on the desk, so it shares the desk's plane */}
+          {!phone && (
+            <Layer depth={0.3}>
+              <Greeter ready={entered} />
+            </Layer>
           )}
 
           {/*
@@ -196,6 +207,8 @@ export default function HomeSection() {
           </div>
 
         </SceneContent>
+
+        {phone && <WelcomeCard ready={entered} />}
 
         <button
           type="button"
