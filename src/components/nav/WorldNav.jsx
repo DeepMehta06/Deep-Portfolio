@@ -145,6 +145,7 @@ export default function WorldNav() {
         ref={panelRef}
         className={`world-nav__panel ${open ? "is-open" : ""}`}
         hidden={!open}
+        data-lenis-prevent
       >
         <ul>
           {SECTIONS.map((s) => (

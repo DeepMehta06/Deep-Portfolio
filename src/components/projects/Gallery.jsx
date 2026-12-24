@@ -5,15 +5,16 @@ import Emblem from "./Emblem.jsx";
 import GitHubLink from "./GitHubLink.jsx";
 import useSidewaysPin from "../../hooks/useSidewaysPin.js";
 import { useWorld } from "../../world/WorldProvider.jsx";
+import swipeHandlers from "../../lib/swipe.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /*
   Postcards on a line, read sideways.
 
-  With a mouse the line holds still on screen and scrolling down draws it
-  along. On touch screens and with reduced motion it is an ordinary row to
-  swipe, which needs no script at all.
+  The line holds still on screen and scrolling down draws it along, and a
+  sideways swipe steps one card. With reduced motion, or without the height for
+  it, it is an ordinary row to swipe, which needs no script at all.
 */
 export default function Gallery({ projects, onOpen }) {
   const wrapRef = useRef(null);
@@ -53,19 +54,29 @@ export default function Gallery({ projects, onOpen }) {
     };
   }, [pinned]);
 
-  // Tabbing to a card that is off to the side scrolls the page until it is in.
-  const bringIntoView = (event) => {
-    if (!pinned || !event.target.matches(":focus-visible")) return;
-    const card = event.target.closest("li");
-    const offset = gsap.utils.clamp(0, travel.current, card.offsetLeft - card.offsetWidth);
-    const y = wrapRef.current.getBoundingClientRect().top + window.scrollY + offset;
+  // Scrolls the page to where the line has been drawn `offset` pixels along.
+  const drawTo = (offset) => {
+    const top = wrapRef.current.getBoundingClientRect().top + window.scrollY;
+    const y = top + gsap.utils.clamp(0, travel.current, offset);
     if (lenisRef.current) lenisRef.current.scrollTo(y);
     else window.scrollTo(0, y);
   };
 
+  const swipe = swipeHandlers((step) => {
+    const card = trackRef.current.firstElementChild.offsetWidth;
+    drawTo(-wrapRef.current.getBoundingClientRect().top + step * card);
+  });
+
+  // Tabbing to a card that is off to the side scrolls the page until it is in.
+  const bringIntoView = (event) => {
+    if (!pinned || !event.target.matches(":focus-visible")) return;
+    const card = event.target.closest("li");
+    drawTo(card.offsetLeft - card.offsetWidth);
+  };
+
   return (
     <div ref={wrapRef} className={`trail ${pinned ? "trail--pinned" : "trail--swipe"}`}>
-      <div className="trail__stick">
+      <div className="trail__stick" {...(pinned ? swipe : null)}>
         <header className="trail__head">
           <h3 className="trail__title">Further along the path</h3>
           <p className="trail__hint">{pinned ? "Keep scrolling to walk past them." : "Swipe sideways to see them all."}</p>

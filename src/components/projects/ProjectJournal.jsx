@@ -64,6 +64,8 @@ export default function ProjectJournal({ project, onClose, lenisRef }) {
     >
       <div
         className="journal"
+        // page scrolling is paused while this is open; its own must not be
+        data-lenis-prevent
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

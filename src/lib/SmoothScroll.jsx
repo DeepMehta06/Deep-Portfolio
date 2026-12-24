@@ -5,6 +5,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { prefersReducedMotion } from "../hooks/useReducedMotion.js";
 
 gsap.registerPlugin(ScrollTrigger);
+// a phone's address bar sliding away is not a reason to remeasure the page
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /**
  * Lenis drives the page and ScrollTrigger reads from it, so there is exactly

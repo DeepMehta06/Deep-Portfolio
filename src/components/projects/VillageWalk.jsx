@@ -9,6 +9,8 @@ import RevealHeading from "../shared/RevealHeading.jsx";
 import GitHubLink from "./GitHubLink.jsx";
 import useSidewaysPin from "../../hooks/useSidewaysPin.js";
 import useReducedMotion from "../../hooks/useReducedMotion.js";
+import swipeHandlers from "../../lib/swipe.js";
+import { isLite } from "../../lib/lite.js";
 import { useWorld } from "../../world/WorldProvider.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -18,8 +20,8 @@ gsap.registerPlugin(ScrollTrigger);
 
   The painted village stays put while the three buildings slide along its path.
   Each building is drawn in the village's own coordinates, so it lands on the
-  ground at any window shape. With a mouse, scrolling down drives the walk; on
-  touch screens it is a swipe.
+  ground at any window shape. Scrolling down drives the walk, on phones too, and
+  a sideways swipe steps one project along.
 */
 
 /* Local drawing space of a building: ground at y 236, centred near x 135. */
@@ -61,7 +63,8 @@ export default function VillageWalk({ projects, onOpen }) {
         timeline.to(track, { xPercent: -100 * i, duration: 1, ease: "power1.inOut" }, HOLD + (i - 1) * (HOLD + 1));
       }
       timeline.set({}, {}, length(stops));
-      PANS.forEach(([plane, by]) => {
+      // phones keep the painting still and only move the buildings
+      (isLite ? [] : PANS).forEach(([plane, by]) => {
         timeline.fromTo(
           wrap.querySelectorAll(`${plane} .scene-layer__plane > svg`),
           { xPercent: by },
@@ -91,7 +94,9 @@ export default function VillageWalk({ projects, onOpen }) {
     }
   };
 
-  const onSwipe = (event) => {
+  const swipe = swipeHandlers((step) => goTo(gsap.utils.clamp(0, stops - 1, index + step)));
+
+  const onRowScroll = (event) => {
     const { scrollLeft, clientWidth } = event.currentTarget;
     setIndex(Math.round(scrollLeft / clientWidth));
   };
@@ -102,7 +107,7 @@ export default function VillageWalk({ projects, onOpen }) {
       className={`walk ${pinned ? "walk--pinned" : "walk--swipe"}`}
       style={pinned ? { height: `${stops * 100}svh` } : undefined}
     >
-      <div className="walk__stage">
+      <div className="walk__stage" {...(pinned ? swipe : null)}>
         <SceneArt className="projects__panorama">
           <Village />
           <SceneFinish />
@@ -116,7 +121,7 @@ export default function VillageWalk({ projects, onOpen }) {
           </Reveal>
         </div>
 
-        <ul ref={trackRef} className="walk__track" onScroll={pinned ? undefined : onSwipe}>
+        <ul ref={trackRef} className="walk__track" onScroll={pinned ? undefined : onRowScroll}>
           {projects.map((p, i) => {
             const Building = PLACES[p.id];
             return (

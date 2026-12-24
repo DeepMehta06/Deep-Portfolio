@@ -135,47 +135,38 @@
   bottom: var(--px);
 }
 
-/* A wave of two swings, then a rest with the hand up, and one blink. */
-.pixel__frame--armLeft,
-.pixel__frame--armRight,
+/*
+  Two unhurried swings of the hand, then a rest, and one blink. The strip holds
+  five poses, so each step of -20% is the next pose along.
+*/
+.pixel__frame--arm {
+  width: 500%;
+  transform: translateX(-40%);
+  animation: greet 4s steps(1, end) infinite;
+}
 .pixel__frame--blink {
   opacity: 0;
-}
-.pixel__frame--armLeft {
-  animation: greet-left 4s steps(1, end) infinite;
-}
-.pixel__frame--armMid {
-  animation: greet-mid 4s steps(1, end) infinite;
-}
-.pixel__frame--armRight {
-  animation: greet-right 4s steps(1, end) infinite;
-}
-.pixel__frame--blink {
   animation: greet-blink 4s steps(1, end) infinite;
 }
 
-@keyframes greet-left {
-  0% { opacity: 1; }
-  7% { opacity: 0; }
-  28% { opacity: 1; }
-  35%, 100% { opacity: 0; }
-}
-@keyframes greet-mid {
-  0% { opacity: 0; }
-  7% { opacity: 1; }
-  14% { opacity: 0; }
-  21% { opacity: 1; }
-  28% { opacity: 0; }
-  35% { opacity: 1; }
-  42% { opacity: 0; }
-  49%, 100% { opacity: 1; }
-}
-@keyframes greet-right {
-  0% { opacity: 0; }
-  14% { opacity: 1; }
-  21% { opacity: 0; }
-  42% { opacity: 1; }
-  49%, 100% { opacity: 0; }
+@keyframes greet {
+  0% { transform: translateX(-40%); }
+  4% { transform: translateX(-60%); }
+  7% { transform: translateX(-80%); }
+  13% { transform: translateX(-60%); }
+  16% { transform: translateX(-40%); }
+  19% { transform: translateX(-20%); }
+  22% { transform: translateX(0); }
+  28% { transform: translateX(-20%); }
+  31% { transform: translateX(-40%); }
+  34% { transform: translateX(-60%); }
+  37% { transform: translateX(-80%); }
+  43% { transform: translateX(-60%); }
+  46% { transform: translateX(-40%); }
+  49% { transform: translateX(-20%); }
+  52% { transform: translateX(0); }
+  58% { transform: translateX(-20%); }
+  61%, 100% { transform: translateX(-40%); }
 }
 @keyframes greet-blink {
   0% { opacity: 0; }
@@ -239,5 +230,11 @@
 @media (prefers-reduced-motion: reduce) {
   .pixel__frame {
     animation: none !important;
+  }
+}
+
+@media (max-height: 620px) {
+  .welcome {
+    --rows-shown: 32;
   }
 }

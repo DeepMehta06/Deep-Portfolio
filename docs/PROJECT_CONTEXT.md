@@ -136,7 +136,7 @@ storybook voice, so the page needs no third decorative face.
 
 Display face is Gambarino (one weight), body is Synonym, both from Fontshare and named once as `--font-display` / `--font-body` in `tokens.css` and in `tailwind.config.js`. Fontshare returns only one family per CSS request, so each needs its own `<link>`. Restart the dev server after editing the Tailwind config.
 
-`components/projects/VillageWalk.jsx` shows the featured three, one per screen, each with View more and GitHub. `components/projects/Gallery.jsx` holds every other project. Both use `hooks/useSidewaysPin.js`: scroll-driven with a mouse, a native swipe row on touch and low-powered devices.
+`components/projects/VillageWalk.jsx` shows the featured three, one per screen, each with View more and GitHub. `components/projects/Gallery.jsx` holds every other project. Both use `hooks/useSidewaysPin.js`: scroll-driven on laptops and upright phones (where a sideways swipe also steps one project), a native swipe row on sideways phones, very short windows and reduced motion. A journal is its own history entry, so the back button closes it. Anything that scrolls while page scrolling is paused (journal, menu) needs `data-lenis-prevent`.
 
 Skills are exactly the four groups on the resume. The aerosol and isotope work is unpublished: the site describes method only, with no results or dataset names.
 
