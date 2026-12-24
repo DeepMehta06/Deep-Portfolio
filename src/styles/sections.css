@@ -439,26 +439,31 @@
 
 /* ───────────────────────── Projects: the village ───────────────────────── */
 
-.projects__map {
+.walk {
   position: relative;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  padding: clamp(6rem, 13vh, 9rem) var(--gutter) clamp(2rem, 5vh, 3.5rem);
+}
+.walk__stage {
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  overflow: clip;
+}
+.walk--pinned .walk__stage {
+  position: sticky;
+  top: 0;
 }
 
 .projects__panorama {
   inset: 0;
 }
 
-.projects__map-content {
-  display: contents;
-}
-
-.projects__map-copy {
-  width: min(36rem, 100%);
+.walk__copy {
+  position: relative;
+  z-index: 3;
+  width: min(36rem, 45vw);
+  margin-left: var(--gutter);
+  padding-top: clamp(6rem, 13vh, 9rem);
+  pointer-events: none;
 }
 
 .projects__heading {
@@ -472,14 +477,97 @@
   text-shadow: 0 1px 0 rgba(255, 252, 245, 0.7), 0 0 14px rgba(255, 249, 234, 0.9);
 }
 
-/* The crossroads sign: three arms on one post. */
-.projects__signposts {
-  position: relative;
-  z-index: 3;
+/* ── one project per screen, walked along the path ── */
+
+.walk__track {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
+}
+.walk--swipe .walk__track {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.walk--pinned .walk__track {
+  will-change: transform;
+}
+
+.walk__stop {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.walk__place {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.walk__place > g {
+  cursor: pointer;
+}
+
+.walk__card {
+  position: absolute;
+  left: 50%;
+  bottom: 5.25rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  width: min(42rem, calc(100% - 2 * var(--gutter)));
+  padding: 0.7rem 1.2rem 0.8rem;
+}
+
+.walk__where {
+  font-size: 0.8rem;
+}
+.walk__name {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.walk__tagline {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.walk__actions {
+  display: flex;
+  flex: none;
+  gap: 0.6rem;
+}
+.walk__git {
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+.walk__git:hover {
+  transform: translateY(-2px);
+  background: var(--ink);
+  color: #fff7ec;
+}
+
+/* Jumps along the path; the lit arm is the place on screen. */
+.walk__signs {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: flex;
   gap: 0.75rem;
-  margin-top: auto;
+  white-space: nowrap;
 }
 
 .signpost {
@@ -530,22 +618,6 @@
     0 18px 30px -12px rgba(74, 48, 24, 0.8);
 }
 
-/* A building dims when the reader is somewhere else in the valley. */
-.plot-rise {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-.plot {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transition: opacity 0.6s var(--ease-soft);
-}
-.plot.is-dim {
-  opacity: 0.62;
-}
 .place__glow-fill {
   opacity: 0;
   transition: opacity 0.7s var(--ease-soft);
@@ -564,101 +636,6 @@
   45% { opacity: 1; }
 }
 
-/* ── the written entries, on the ground below the village ── */
-
-.projects__entries {
-  position: relative;
-  padding: clamp(4rem, 9vh, 7rem) var(--gutter) clamp(6rem, 13vh, 10rem);
-  display: grid;
-  gap: clamp(3.5rem, 8vh, 6.5rem);
-  background:
-    linear-gradient(to bottom, rgba(94, 122, 82, 0.9) 0%, rgba(203, 169, 112, 0.62) 9%, rgba(247, 228, 196, 0.86) 24%, rgba(250, 236, 212, 0.92) 100%);
-}
-
-.projects__entries::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: var(--grain-ink);
-}
-
-.projects__entry {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: clamp(1.5rem, 3vw, 3rem);
-  align-items: center;
-  max-width: 68rem;
-  margin-inline: auto;
-  width: 100%;
-}
-
-@media (min-width: 900px) {
-  .projects__entry {
-    grid-template-columns: 0.85fr 1.15fr;
-  }
-  .projects__entry--flip {
-    grid-template-columns: 1.15fr 0.85fr;
-  }
-  .projects__entry--flip .projects__entry-art {
-    order: 2;
-  }
-}
-
-.projects__vignette {
-  position: relative;
-  padding: 0.75rem;
-  background: linear-gradient(165deg, rgba(255, 250, 238, 0.5), rgba(247, 228, 196, 0.3));
-  border-radius: 6px 10px 7px 12px;
-  box-shadow: inset 0 0 0 1px rgba(122, 93, 58, 0.18);
-}
-
-.projects__vignette svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.projects__entry-copy {
-  padding: clamp(1.4rem, 3vw, 2.1rem);
-}
-
-.projects__entry-place {
-  color: var(--coral-ink);
-}
-
-.projects__entry-name {
-  font-family: var(--font-display);
-  font-size: var(--step-3);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-  margin-top: 0.1rem;
-}
-
-.projects__entry-tagline {
-  margin-top: 0.3rem;
-  font-size: 1.02rem;
-  color: var(--coral-ink);
-}
-
-.projects__entry-period {
-  margin-top: 0.5rem;
-  font-size: 0.84rem;
-  color: var(--ink-soft);
-}
-
-.projects__entry-desc {
-  margin-top: 1.1rem;
-  font-size: 0.98rem;
-  line-height: 1.72;
-  color: var(--ink-soft);
-  max-width: 54ch;
-}
-
-.projects__stats,
 .journal__stats {
   display: flex;
   flex-wrap: wrap;
@@ -668,7 +645,6 @@
   border-top: 1px solid rgba(74, 63, 53, 0.16);
 }
 
-.projects__stats dt,
 .journal__stats dt {
   font-family: var(--font-display);
   font-size: 1.5rem;
@@ -677,22 +653,10 @@
   line-height: 1;
 }
 
-.projects__stats dd,
 .journal__stats dd {
   margin-top: 0.28rem;
   font-size: 0.8rem;
   color: var(--ink-soft);
-}
-
-.projects__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.42rem;
-  margin-top: 1.4rem;
-}
-
-.projects__open {
-  margin-top: 1.7rem;
 }
 
 /* Golden hour raking across the valley: a warm wash from the low sun plus
@@ -704,11 +668,6 @@
 
 .projects__panorama .scene__finish {
   --finish-shade: 18%;
-}
-
-.projects__map-copy {
-  position: relative;
-  z-index: 3;
 }
 
 /* Small working parts, each turning on its own axis. */
@@ -751,20 +710,44 @@
   }
 }
 
-/* ── the vignette frame turns toward the pointer ── */
-
-.tilt {
-  perspective: 900px;
+@media (max-width: 760px) {
+  .walk__copy {
+    width: auto;
+    margin-inline: var(--gutter);
+    padding-top: 5.5rem;
+  }
+  .walk__card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    bottom: 3.3rem;
+    width: calc(100% - 2 * var(--gutter));
+    padding: 0.45rem 0.8rem 0.6rem;
+  }
+  .walk__name {
+    font-size: 1.25rem;
+  }
+  .walk__actions .btn {
+    padding-block: 0.45rem;
+    font-size: 0.84rem;
+  }
+  .walk__signs {
+    bottom: 0.5rem;
+  }
 }
-.tilt__card {
-  transform-style: preserve-3d;
-  will-change: transform;
+
+/* On a wide screen the building stands mid-picture: the words stop short of it. */
+@media (min-width: 761px) and (min-aspect-ratio: 5/4) {
+  .walk__copy {
+    width: min(36rem, calc(50vw - var(--gutter) - max(11vw, 17.5svh) - 0.5rem));
+  }
 }
 
-.projects__entry-role {
-  margin-top: 0.15rem;
-  font-size: 0.84rem;
-  color: var(--ink-soft);
+@media (max-height: 700px) {
+  .walk__tagline,
+  .walk__where {
+    display: none;
+  }
 }
 
 /* ── the rest of the work, hung on a line and read sideways ── */
@@ -773,7 +756,17 @@
   position: relative;
   z-index: 1;
 }
+/* The valley floor thins into the evening sky instead of stopping at a line. */
+.trail::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24vh;
+  background: linear-gradient(to bottom, #62794f 0%, rgba(150, 140, 94, 0.7) 30%, rgba(214, 180, 132, 0.3) 65%, transparent 100%);
+  pointer-events: none;
+}
 .trail__stick {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1514,8 +1507,13 @@
     display: none;
   }
 
-  .projects__signposts {
-    gap: 0.5rem;
+  .walk__signs {
+    gap: 0.35rem;
+  }
+  .signpost__place,
+  .walk__where,
+  .walk__tagline {
+    display: none;
   }
 
   .signpost__arm {
@@ -1526,16 +1524,10 @@
     font-size: 0.86rem;
   }
 
-  .projects__vignette {
-    padding: 0.5rem;
-  }
-
-  .projects__stats,
   .journal__stats {
     gap: 1.1rem 1.6rem;
   }
 
-  .projects__stats dt,
   .journal__stats dt {
     font-size: 1.3rem;
   }

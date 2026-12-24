@@ -41,7 +41,7 @@ the pointer to rest, because cards slide under a still pointer during a scroll.
 | `#home` | Desk at an open window over a valley | Morning |
 | `#about` | The study | Late morning |
 | `#skills` | The workshop | Afternoon |
-| `#projects` | The village, one building per project | Golden hour |
+| `#projects` | The village walked sideways, one project per screen, then the postcard gallery | Golden hour |
 | `#experience` | The research studio | Sunset |
 | `#writing` | The reading corner | Dusk |
 | `#contact` | The balcony | Night |
@@ -136,7 +136,7 @@ storybook voice, so the page needs no third decorative face.
 
 Display face is Gambarino (one weight), body is Synonym, both from Fontshare and named once as `--font-display` / `--font-body` in `tokens.css` and in `tailwind.config.js`. Fontshare returns only one family per CSS request, so each needs its own `<link>`. Restart the dev server after editing the Tailwind config.
 
-`components/projects/Gallery.jsx` holds every project beyond the featured three: scroll-driven on a roomy laptop, a native swipe row elsewhere.
+`components/projects/VillageWalk.jsx` shows the featured three, one per screen, each with View more and GitHub. `components/projects/Gallery.jsx` holds every other project. Both use `hooks/useSidewaysPin.js`: scroll-driven with a mouse, a native swipe row on touch and low-powered devices.
 
 Skills are exactly the four groups on the resume. The aerosol and isotope work is unpublished: the site describes method only, with no results or dataset names.
 

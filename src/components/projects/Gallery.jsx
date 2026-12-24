@@ -2,9 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Emblem from "./Emblem.jsx";
-import useMediaQuery from "../../hooks/useMediaQuery.js";
-import useReducedMotion from "../../hooks/useReducedMotion.js";
-import { isLite } from "../../lib/lite.js";
+import useSidewaysPin from "../../hooks/useSidewaysPin.js";
 import { useWorld } from "../../world/WorldProvider.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,18 +10,16 @@ gsap.registerPlugin(ScrollTrigger);
 /*
   Postcards on a line, read sideways.
 
-  On a roomy laptop screen the line holds still on screen and scrolling down
-  draws it along. On phones, small windows and with reduced motion it is an
-  ordinary row to swipe, which needs no script at all.
+  With a mouse the line holds still on screen and scrolling down draws it
+  along. On touch screens and with reduced motion it is an ordinary row to
+  swipe, which needs no script at all.
 */
 export default function Gallery({ projects, onOpen }) {
   const wrapRef = useRef(null);
   const trackRef = useRef(null);
   const travel = useRef(0);
   const { lenisRef } = useWorld();
-  const roomy = useMediaQuery("(min-width: 900px) and (min-height: 600px)");
-  const reduced = useReducedMotion();
-  const pinned = roomy && !reduced && !isLite;
+  const pinned = useSidewaysPin();
 
   useLayoutEffect(() => {
     if (!pinned) return undefined;

@@ -2,32 +2,23 @@ import { Layer } from "../world/Scene.jsx";
 import { Bush, Cypress, Grass, Tree, Blossom } from "./parts/foliage.jsx";
 import { House, Lantern } from "./parts/objects.jsx";
 import { BirdFlight } from "./parts/creatures.jsx";
-import { BridgeCrossing, DrawingOffice, TwinMills } from "./featuredPlaces.jsx";
 import useReducedMotion from "../hooks/useReducedMotion.js";
 
 const PAR = "xMidYMax slice";
 
-/* Where each project's building stands in the panorama. */
-export const PLOTS = [
-  { id: "archlens", x: 92, y: 438, scale: 1.1, depth: 0.25, Building: DrawingOffice },
-  { id: "causaltwin", x: 560, y: 450, scale: 1.08, depth: 0.3, Building: TwinMills },
-  { id: "signbridge", x: 1030, y: 440, scale: 1.1, depth: 0.27, Building: BridgeCrossing },
-];
-
 /**
  * The village — golden hour.
  *
- * Three working buildings, one per project, standing in the same valley the
- * morning window looked out onto. `active` is the project the reader is
- * currently on; its building keeps its lamps lit while the others dim.
+ * The valley the morning window looked out onto. The project buildings are
+ * placed on its path by components/projects/VillageWalk.jsx.
  */
-export default function Village({ active = null, onSelect }) {
+export default function Village() {
   const reduced = useReducedMotion();
 
   return (
     <>
       {/* far mountains */}
-      <Layer depth={0.03}>
+      <Layer depth={0.03} className="pan-far">
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           <g filter="url(#far-deep)" opacity="0.72">
             <path
@@ -41,7 +32,7 @@ export default function Village({ active = null, onSelect }) {
       </Layer>
 
       {/* rolling hills, the river, the far hamlet */}
-      <Layer depth={0.1}>
+      <Layer depth={0.1} className="pan-mid">
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           <g filter="url(#far)" opacity="0.95">
             <path
@@ -114,28 +105,6 @@ export default function Village({ active = null, onSelect }) {
         </svg>
       </Layer>
 
-      {/* each building on its own plane, so it can rise into place alone */}
-      {PLOTS.map(({ id, x, y, scale, depth, Building }) => (
-        <Layer key={id} depth={depth}>
-          <div className="plot-rise">
-            <svg
-              viewBox="0 0 1440 900"
-              preserveAspectRatio={PAR}
-              focusable="false"
-              className={`plot ${active && active !== id ? "is-dim" : ""}`}
-            >
-              <g
-                transform={`translate(${x} ${y}) scale(${scale})`}
-                onClick={onSelect ? () => onSelect(id) : undefined}
-                style={onSelect ? { pointerEvents: "auto", cursor: "pointer" } : undefined}
-              >
-                <Building active={active === id} />
-              </g>
-            </svg>
-          </div>
-        </Layer>
-      ))}
-
       <Layer depth={0.34}>
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           {/* lanterns along the path */}
@@ -156,7 +125,7 @@ export default function Village({ active = null, onSelect }) {
       </Layer>
 
       {/* foreground bank */}
-      <Layer depth={0.68}>
+      <Layer depth={0.68} className="pan-near">
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           <path
             d="M-160 880 C 160 824, 420 866, 740 842 C 1040 820, 1320 862, 1620 836 L 1620 980 L -160 980 Z"
