@@ -1,4 +1,7 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import gsap from "gsap";
+import { pointer, subscribePointer } from "../../world/pointer.js";
+import useReducedMotion from "../../hooks/useReducedMotion.js";
 import { makeRand, between } from "./rand.js";
 
 /**
@@ -90,12 +93,30 @@ export function SleepingCat({ x = 0, y = 0, scale = 1, breathing = true }) {
 }
 
 /**
- * Upright cat whose eyes follow a point. `look` is a unit-ish vector from
- * the eyes toward the cursor; pass null and the eyes rest forward.
+ * Upright cat. When `watching`, its eyes follow the pointer; only the pupils
+ * are touched, so nothing around it is redrawn.
  */
-export function SittingCat({ x = 0, y = 0, scale = 1, look = null, glowEyes = false }) {
-  const lx = look ? Math.max(-1, Math.min(1, look.x)) * 2.1 : 0;
-  const ly = look ? Math.max(-1, Math.min(1, look.y)) * 1.5 : 0;
+export function SittingCat({ x = 0, y = 0, scale = 1, watching = false, glowEyes = false }) {
+  const eyes = useRef(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (!watching || reduced) return undefined;
+    let last = "";
+    const track = () => {
+      const next = `translate(${((pointer.x - 0.5) * 1.7).toFixed(1)} ${((pointer.y - 0.4) * 1.3).toFixed(1)})`;
+      if (next === last) return;
+      last = next;
+      eyes.current?.setAttribute("transform", next);
+    };
+    const release = subscribePointer();
+    gsap.ticker.add(track);
+    return () => {
+      gsap.ticker.remove(track);
+      release();
+    };
+  }, [watching, reduced]);
+
   const iris = glowEyes ? "#f6d99a" : "#6fa08a";
 
   return (
@@ -137,12 +158,14 @@ export function SittingCat({ x = 0, y = 0, scale = 1, look = null, glowEyes = fa
           <g>
             <ellipse cx="-5.5" cy="-0.5" rx="3.6" ry="4" fill="#fdf3dd" />
             <ellipse cx="5.5" cy="-0.5" rx="3.6" ry="4" fill="#fdf3dd" />
-            <ellipse cx={-5.5 + lx} cy={-0.5 + ly} rx="2.5" ry="3.1" fill={iris} />
-            <ellipse cx={5.5 + lx} cy={-0.5 + ly} rx="2.5" ry="3.1" fill={iris} />
-            <ellipse cx={-5.5 + lx} cy={-0.5 + ly} rx="1.05" ry="2.5" fill="#241c1a" />
-            <ellipse cx={5.5 + lx} cy={-0.5 + ly} rx="1.05" ry="2.5" fill="#241c1a" />
-            <circle cx={-6.6 + lx} cy={-2 + ly} r="0.8" fill="#fff" opacity="0.9" />
-            <circle cx={4.4 + lx} cy={-2 + ly} r="0.8" fill="#fff" opacity="0.9" />
+            <g ref={eyes}>
+              <ellipse cx="-5.5" cy="-0.5" rx="2.5" ry="3.1" fill={iris} />
+              <ellipse cx="5.5" cy="-0.5" rx="2.5" ry="3.1" fill={iris} />
+              <ellipse cx="-5.5" cy="-0.5" rx="1.05" ry="2.5" fill="#241c1a" />
+              <ellipse cx="5.5" cy="-0.5" rx="1.05" ry="2.5" fill="#241c1a" />
+              <circle cx="-6.6" cy="-2" r="0.8" fill="#fff" opacity="0.9" />
+              <circle cx="4.4" cy="-2" r="0.8" fill="#fff" opacity="0.9" />
+            </g>
           </g>
 
           <path d="M-2.6 5 L 0 7.2 L 2.6 5" fill="#e8a9a0" />

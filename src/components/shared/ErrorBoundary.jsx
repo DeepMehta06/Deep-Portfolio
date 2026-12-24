@@ -31,11 +31,11 @@ export default class ErrorBoundary extends Component {
           padding: "2rem",
           background: "#fbf3e4",
           color: "#4a3f35",
-          fontFamily: "Karla, system-ui, sans-serif",
+          fontFamily: "var(--font-body)",
         }}
       >
         <div style={{ maxWidth: "34rem" }}>
-          <h1 style={{ fontFamily: "Fraunces, Georgia, serif", fontSize: "1.9rem", fontWeight: 500 }}>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "1.9rem", fontWeight: 400 }}>
             Something broke while drawing this page.
           </h1>
           <p style={{ marginTop: "0.8rem", lineHeight: 1.6 }}>

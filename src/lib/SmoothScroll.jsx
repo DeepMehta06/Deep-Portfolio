@@ -15,12 +15,7 @@ export default function SmoothScroll({ children, lenisRef }) {
   useEffect(() => {
     if (prefersReducedMotion()) return undefined;
 
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.6,
-    });
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true, touchMultiplier: 1.6 });
 
     if (lenisRef) lenisRef.current = lenis;
 
@@ -29,7 +24,7 @@ export default function SmoothScroll({ children, lenisRef }) {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
-    // Layout settles after fonts and the hero poster land; without this the
+    // Layout settles after fonts land; without this the
     // parallax triggers are measured against the wrong page height.
     const refresh = () => ScrollTrigger.refresh();
     if (document.fonts?.ready) document.fonts.ready.then(refresh);

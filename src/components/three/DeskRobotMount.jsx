@@ -1,54 +1,71 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
 import useMediaQuery from "../../hooks/useMediaQuery.js";
+import { useWorld } from "../../world/WorldProvider.jsx";
 import useReducedMotion from "../../hooks/useReducedMotion.js";
 
 const DeskRobot = lazy(() => import("./DeskRobot.jsx"));
+const STILL_MS = 1100;
+
+/* No WebGL on this machine: the painted robot stays. */
+class PaintedInstead extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 /**
  * Gate for the one WebGL object on the page.
  *
- * Three.js is only fetched when a wide pointer-driven viewport scrolls the
- * workshop into view, and the canvas is torn down again when it leaves. On
- * a phone, under reduced motion, or without WebGL, the painted fallback
- * underneath is what ships and nothing is downloaded.
+ * Opening a WebGL context stalls the page for a moment, so it happens once,
+ * and only when the reader has arrived and has stopped scrolling. Until then,
+ * and on a phone, under reduced motion or without WebGL, the painted robot is
+ * what shows. The canvas only renders while it is near the screen.
  */
 export default function DeskRobotMount({ className = "", fallback = null }) {
   const holder = useRef(null);
   const [near, setNear] = useState(false);
-  const [capable, setCapable] = useState(false);
+  const [awake, setAwake] = useState(false);
+  const { entered } = useWorld();
   const wide = useMediaQuery("(min-width: 1024px)");
   const fine = useMediaQuery("(pointer: fine)");
   const reduced = useReducedMotion();
+  const wanted = entered && wide && fine && !reduced && "WebGL2RenderingContext" in window;
 
   useEffect(() => {
-    if (!wide || !fine || reduced) return;
-    try {
-      const c = document.createElement("canvas");
-      setCapable(Boolean(c.getContext("webgl2") || c.getContext("webgl")));
-    } catch {
-      setCapable(false);
-    }
-  }, [wide, fine, reduced]);
+    if (!wanted || awake) return undefined;
+    let timer = 0;
+    const wait = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => setAwake(true), STILL_MS);
+    };
+    // Past the hero's own entrance before the first attempt.
+    timer = setTimeout(wait, 3000);
+    window.addEventListener("scroll", wait, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", wait);
+    };
+  }, [wanted, awake]);
 
   useEffect(() => {
-    const el = holder.current;
-    if (!el || !capable) return undefined;
-    const io = new IntersectionObserver(
-      ([e]) => setNear(e.isIntersecting),
-      { rootMargin: "240px 0px" }
-    );
-    io.observe(el);
+    if (!awake) return undefined;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "240px 0px" });
+    io.observe(holder.current);
     return () => io.disconnect();
-  }, [capable]);
-
-  const live = capable && near;
+  }, [awake]);
 
   return (
     <div ref={holder} className={className} aria-hidden="true">
-      {live ? (
-        <Suspense fallback={fallback}>
-          <DeskRobot />
-        </Suspense>
+      {wanted && awake ? (
+        <PaintedInstead fallback={fallback}>
+          <Suspense fallback={fallback}>
+            <DeskRobot running={near} />
+          </Suspense>
+        </PaintedInstead>
       ) : (
         fallback
       )}

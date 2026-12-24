@@ -1,14 +1,15 @@
 /* ───────────────────────── The sunrise loading screen ─────────────────────────
-   Everything here is driven by one number, --p, running 0 to 1 as the page
-   loads. The script writes it; the sky, the sun, the stars, the ridge colours
-   and the village lamps all read it. */
+   Loader.jsx moves and fades whole planes. The styles here are the finished
+   planes themselves and the small loops running on them. */
 
+/* The gutter keeps the page the same width when the scrollbar comes back. */
 html.is-loading {
   overflow: hidden;
+  scrollbar-gutter: stable;
+  background: #0b0b1a;
 }
 
 .loader {
-  --p: 0;
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -17,189 +18,225 @@ html.is-loading {
   color: #fbf3e4;
 }
 
-.loader__sky {
-  position: absolute;
-  inset: 0;
-}
-
-.loader__sky--night {
-  background: linear-gradient(to bottom, #0b0b1a 0%, #1b1b34 58%, #2d2a47 100%);
-}
-
-/* The sky never gets brighter than a pre-dawn blue at the top, so cream
-   type stays readable the whole way up; the warmth gathers at the horizon. */
-.loader__sky--dawn {
-  background: linear-gradient(to bottom, #4a5a85 0%, #8a7f9f 40%, #e9a57a 68%, #f8d3a0 100%);
-  opacity: var(--p);
-}
-
-.loader__scene {
+.loader__sky,
+.loader__plane,
+.loader__plane > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-
-.loader__stars {
-  opacity: calc(1 - var(--p) * 1.3);
+.loader__sky--night {
+  background: linear-gradient(to bottom, #0b0b1a 0%, #1b1b34 58%, #2d2a47 100%);
+}
+/* The top stays a pre-dawn blue so the name is readable the whole way up; the
+   warmth gathers at the horizon. */
+.loader__sky--dawn {
+  background: linear-gradient(to bottom, #46568a 0%, #8279a0 36%, #dd9a80 60%, #f8cf9c 78%, #fbdcae 100%);
+  opacity: 0;
 }
 
-.loader__sun {
-  transform: translateY(calc((1 - var(--p)) * 340px));
+.loader__plane,
+.loader__plane > svg,
+.loader__sky--dawn,
+.loader__veil {
+  will-change: transform, opacity;
+}
+.loader__plane > svg {
+  display: block;
+  overflow: visible;
 }
 
-.loader__sun-glow {
-  opacity: calc(0.2 + var(--p) * 0.8);
+/* Night, laid over land that is already painted for the morning. */
+.loader__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, #11112a 62%, #0c0c1c 100%);
 }
 
+.loader__twinkle {
+  animation: star-twinkle 2.6s ease-in-out infinite;
+}
+.loader__meteor {
+  opacity: 0;
+  animation: meteor 1.15s 0.55s var(--ease-soft) both;
+}
+@keyframes meteor {
+  0% {
+    opacity: 0;
+    transform: translate(190px, -114px);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-190px, 114px);
+  }
+}
 
-.loader__ridge--far {
-  fill: color-mix(in srgb, #1a1a30 calc((1 - var(--p)) * 100%), #5d6a8f);
+.loader__edge {
+  fill: none;
+  stroke: #ffe2b4;
+  stroke-width: 1.3;
+  stroke-opacity: 0.62;
+  stroke-dasharray: 1;
+  animation: edge-draw 0.55s ease-out both;
 }
-.loader__ridge--mid {
-  fill: color-mix(in srgb, #13132a calc((1 - var(--p)) * 100%), #3f4768);
-}
-.loader__ridge--near {
-  fill: color-mix(in srgb, #0d0d1c calc((1 - var(--p)) * 100%), #2a2d48);
+@keyframes edge-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-.loader__village path,
-.loader__village rect:not(.loader__lit) {
-  fill: color-mix(in srgb, #0d0d1c calc((1 - var(--p)) * 100%), #2a2d48);
+.loader__wing {
+  animation: wing 0.62s ease-in-out infinite;
 }
 
-/* The lamps go out as the day comes up. */
+/* The lamps go out one window at a time. */
 .loader__lit {
   fill: #ffd58e;
-  opacity: calc(1 - var(--p) * 0.85);
+  transition: opacity 0.5s;
+}
+.loader__lit.is-out {
+  opacity: 0.12;
 }
 
-.loader__cat path,
-.loader__cat circle {
-  fill: #0a0a16;
+.loader__glint {
+  animation: glint 2.2s ease-in-out infinite;
 }
-.loader__cat path[fill="none"] {
+@keyframes glint {
+  0%,
+  100% {
+    transform: scaleX(0.55);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleX(1.08);
+    opacity: 1;
+  }
+}
+
+/* A tall screen crops the hills, so the cat sits closer in. */
+@media (max-aspect-ratio: 3 / 4) {
+  .loader__cat {
+    transform: translateX(-240px);
+  }
+}
+.loader__cat-tail {
   fill: none;
   stroke: #0a0a16;
+  stroke-width: 9;
+  stroke-linecap: round;
+  transform-origin: 1118px 797px;
+  animation: tail 3.2s ease-in-out infinite;
+}
+@keyframes tail {
+  0%,
+  100% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
 }
 
-.loader__bloom {
-  position: absolute;
-  width: 60vmax;
-  height: 60vmax;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff6e2 0%, #ffeccb 42%, rgba(255, 236, 203, 0) 70%);
-  transform: translate(-50%, -50%) scale(0);
-  opacity: 0;
-  pointer-events: none;
-}
+/* ── the name ── */
 
 .loader__ui {
   position: absolute;
   inset: 0;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(3.5rem, 11vh, 7rem) var(--gutter) 0;
+  padding: clamp(4.5rem, 17vh, 11rem) var(--gutter) 0;
   text-align: center;
+  pointer-events: none;
 }
-
 .loader__name {
-  font-size: clamp(2.3rem, 1.3rem + 4.4vw, 4rem);
+  font-size: clamp(3rem, 1.4rem + 6.4vw, 6rem);
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: #fdf6e6;
-  text-shadow: 0 2px 28px rgba(8, 8, 22, 0.6);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
-
+.loader__letter {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.1em 0.02em 0.24em;
+  margin: -0.1em -0.02em -0.24em;
+}
+/* Each letter rises from behind the hill, then warms as the sun reaches it,
+   the middle of the name first. */
+.loader__letter i {
+  display: inline-block;
+  font-style: normal;
+  animation:
+    letter-rise 1.25s calc(0.12s + var(--i) * 0.055s) var(--ease-out-expo) both,
+    letter-warm 1.5s calc(1.1s + var(--d) * 0.11s) ease-in-out both;
+}
+@keyframes letter-rise {
+  from {
+    transform: translateY(125%) rotate(9deg);
+  }
+}
+@keyframes letter-warm {
+  from {
+    color: #a9b2d8;
+  }
+  to {
+    color: #fff3d9;
+  }
+}
 .loader__line {
-  margin-top: 0.9rem;
+  margin-top: 0.7rem;
   font-size: 1.02rem;
-  color: #eadfcf;
-  text-shadow: 0 1px 14px rgba(8, 8, 22, 0.6);
+  color: #f0e6d6;
+  animation: loader-fade 1s 0.75s both;
 }
-
 .loader__bar {
   display: block;
-  width: 7.5rem;
+  width: 8.5rem;
   height: 2px;
-  margin-top: 1.3rem;
+  margin-top: 1.2rem;
   border-radius: 2px;
-  background: rgba(251, 243, 228, 0.22);
+  background: rgba(251, 243, 228, 0.24);
   overflow: hidden;
-  transition: opacity 0.5s var(--ease-soft);
+  animation: loader-fade 1s 0.85s both;
 }
-
 .loader__bar i {
   display: block;
   height: 100%;
-  background: var(--peach);
+  background: #ffd9a0;
   transform-origin: left;
-  transform: scaleX(var(--p));
+  transform: scaleX(0);
+}
+@keyframes loader-fade {
+  from {
+    opacity: 0;
+  }
 }
 
-.loader__ui.is-ready .loader__bar {
-  opacity: 0;
-}
+/* ── the light it flies into ── */
 
-.loader__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.8rem;
-  margin-top: 1.9rem;
+.loader__bloom {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle, #fffaf0 0%, #fff3dc 57%, rgba(255, 236, 203, 0) 82%);
+  transform: scale(0.08);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(8px);
-  transition:
-    opacity 0.8s var(--ease-soft),
-    transform 0.8s var(--ease-out-expo),
-    visibility 0s 0.8s;
+  will-change: transform, opacity;
 }
-
-.loader__ui.is-ready .loader__actions {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
+/* Past the light there is nothing left behind it to draw. */
+.loader.is-landing {
+  background: none;
 }
-
-.loader__quiet {
-  color: #fbf3e4;
-  border: 1.5px solid rgba(251, 243, 228, 0.6);
-  background: rgba(14, 14, 32, 0.3);
-}
-.loader__quiet:hover {
-  transform: translateY(-2px);
-  background: rgba(251, 243, 228, 0.14);
-}
-
-.loader__hint {
-  margin-top: 1.4rem;
-  max-width: 24rem;
-  font-size: 0.84rem;
-  line-height: 1.55;
-  color: #d9cdbc;
-  text-shadow: 0 1px 10px rgba(8, 8, 22, 0.6);
-  opacity: 0;
-  transition: opacity 0.8s var(--ease-soft) 0.3s;
-}
-
-.loader__ui.is-ready .loader__hint {
-  opacity: 1;
-}
-
-@media (max-width: 640px) {
-  .loader__actions {
-    flex-direction: column;
-    align-items: stretch;
-    width: min(18rem, 100%);
-  }
-  .loader__actions .btn {
-    justify-content: center;
-  }
+.loader.is-landing > :not(.loader__bloom) {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

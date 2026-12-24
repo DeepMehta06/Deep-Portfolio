@@ -18,8 +18,8 @@ export default {
         "dusk-deep": "#1C1B2A",
       },
       fontFamily: {
-        display: ["Fraunces", "serif"],
-        body: ["Karla", "sans-serif"],
+        display: ["Gambarino", "Georgia", "serif"],
+        body: ["Synonym", "system-ui", "sans-serif"],
       },
       maxWidth: {
         prose: "68ch",

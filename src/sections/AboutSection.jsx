@@ -1,6 +1,7 @@
 import Scene, { SceneContent, SceneStage } from "../world/Scene.jsx";
 import StudyRoom from "../scenes/StudyRoom.jsx";
 import Reveal from "../components/shared/Reveal.jsx";
+import RevealHeading from "../components/shared/RevealHeading.jsx";
 import { about, education, achievements } from "../data/profile.js";
 
 /* A wax seal, drawn rather than set as an emoji or an icon-font glyph. */
@@ -27,9 +28,9 @@ export default function AboutSection() {
 
       <SceneContent className="about__content">
         <div className="about__col">
-          <Reveal as="h2" className="scene-heading about__heading">
+          <RevealHeading className="scene-heading about__heading">
             {about.heading}
-          </Reveal>
+          </RevealHeading>
 
           {about.paragraphs.map((p, i) => (
             <Reveal as="p" key={i} className="scene-lede about__para" delay={0.08 * (i + 1)}>
@@ -37,7 +38,7 @@ export default function AboutSection() {
             </Reveal>
           ))}
 
-          <Reveal className="about__pinned" delay={0.1}>
+          <Reveal className="about__pinned" settle>
             <div className="paper paper--tilt-l about__education">
               <span className="tape about__education-tape" aria-hidden="true" />
               <h3 className="about__card-title">Education</h3>
@@ -57,20 +58,24 @@ export default function AboutSection() {
             </div>
           </Reveal>
 
-          <Reveal className="about__awards" delay={0.12}>
-            <h3 className="about__card-title about__awards-title">Where it's been recognised</h3>
+          <div className="about__awards">
+            <Reveal as="h3" className="about__card-title about__awards-title">
+              Where it's been recognised
+            </Reveal>
             <ul>
               {achievements.map((a, i) => (
-                <li key={a.title} className={`paper about__award ${i % 2 ? "paper--tilt-r" : "paper--tilt-l"}`}>
-                  <Seal tone={i === 2 ? "var(--sage)" : "var(--coral)"} />
-                  <div>
-                    <p className="about__award-title">{a.title}</p>
-                    <p className="about__award-detail">{a.detail}</p>
+                <Reveal as="li" key={a.title} settle delay={i * 0.09}>
+                  <div className={`paper about__award ${i % 2 ? "paper--tilt-r" : "paper--tilt-l"}`}>
+                    <Seal tone={i === 2 ? "var(--sage)" : "var(--coral)"} />
+                    <div>
+                      <p className="about__award-title">{a.title}</p>
+                      <p className="about__award-detail">{a.detail}</p>
+                    </div>
                   </div>
-                </li>
+                </Reveal>
               ))}
             </ul>
-          </Reveal>
+          </div>
         </div>
       </SceneContent>
     </Scene>

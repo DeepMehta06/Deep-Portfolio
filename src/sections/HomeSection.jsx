@@ -26,10 +26,14 @@ export default function HomeSection() {
       gsap.set([".hero-sub", ".hero-cta", ".hero-cue"], { opacity: 0 });
 
       // Held back behind the loading screen; it plays as the screen lifts.
-      if (!entered) return;
+      if (!entered) {
+        gsap.set(".scene__art", { scale: 1.14, transformOrigin: "50% 42%", willChange: "transform" });
+        return;
+      }
 
       gsap
-        .timeline({ delay: 0.25, defaults: { ease: "expo.out" } })
+        .timeline({ delay: 0.15, defaults: { ease: "expo.out" } })
+        .to(".scene__art", { scale: 1, duration: 2.6, clearProps: "transform,willChange" }, 0)
         .fromTo(".hero-haze", { opacity: 0 }, { opacity: 1, duration: 1.6, ease: "power2.out" }, 0)
         .to(".hero-line__inner", { yPercent: 0, duration: 1.25, stagger: 0.11 }, 0.15)
         .to(".hero-sub", { opacity: 1, y: 0, duration: 1 }, "-=0.75")
@@ -43,9 +47,7 @@ export default function HomeSection() {
     <Scene id="home" label="Home" className="home" travel={90}>
       <div ref={root} className="home__inner">
         <SceneArt>
-          <div className="home__still">
-            <MorningWindow />
-          </div>
+          <MorningWindow />
 
           {/* Warm morning haze, brightest where the headline sits. It lifts
               the type off the sky without putting a panel over the art. */}
@@ -64,7 +66,7 @@ export default function HomeSection() {
             is dark, not bright green — which is what lets them sit in front
             of the lit scene without looking pasted on.
           */}
-          <Layer depth={0.5} className="home__foliage home__foliage--mid">
+          <Layer depth={0.5} className="home__foliage home__foliage--mid scene-layer--sway">
             <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
               <g filter="url(#wet)">
                 <Vine
@@ -78,6 +80,7 @@ export default function HomeSection() {
                   fill="#5a7a53"
                   stroke="#3f5739"
                   origin="0px 0px"
+                  swayClass=""
                 />
                 <Vine
                   from={[1470, -10]}
@@ -90,6 +93,7 @@ export default function HomeSection() {
                   fill="#55744f"
                   stroke="#3f5739"
                   origin="1470px -10px"
+                  swayClass=""
                 />
               </g>
               <g opacity="0.8">
@@ -100,7 +104,7 @@ export default function HomeSection() {
             </svg>
           </Layer>
 
-          <Layer depth={1} className="home__foliage home__foliage--near">
+          <Layer depth={1} className="home__foliage home__foliage--near scene-layer--sway">
             <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
               <g filter="url(#wet)">
                 <LeafMass

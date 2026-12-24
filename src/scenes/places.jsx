@@ -1,5 +1,6 @@
-import { Bush, Cypress, Grass, PottedPlant, Tree, Vine, Blossom } from "./parts/foliage.jsx";
+import { Bush, Cypress, Grass, PottedPlant } from "./parts/foliage.jsx";
 import { Lantern } from "./parts/objects.jsx";
+import { BridgeCrossing, DrawingOffice, TwinMills } from "./featuredPlaces.jsx";
 
 /*
   One building per project. These are drawn once and used at two sizes: small
@@ -287,9 +288,10 @@ export function FarmBuilding({ active = false }) {
 }
 
 export const PLACES = {
+  archlens: DrawingOffice,
+  causaltwin: TwinMills,
+  signbridge: BridgeCrossing,
   pixie: LibraryBuilding,
   "aarogya-sampark": ClinicBuilding,
   krushiunnati: FarmBuilding,
 };
-
-export { Bush, Cypress, Tree, Vine, Blossom };

@@ -85,11 +85,12 @@ export default function ProjectJournal({ project, onClose, lenisRef }) {
             </h2>
             <p className="journal__tagline">{project.tagline}</p>
             <p className="journal__period tnum">{project.period}</p>
+            {project.role && <p className="journal__period">{project.role}</p>}
           </header>
 
           {Place && (
             <div className="journal__art" aria-hidden="true">
-              <svg viewBox="0 0 290 260" preserveAspectRatio="xMidYMax meet" focusable="false">
+              <svg viewBox="-12 0 300 260" preserveAspectRatio="xMidYMax meet" focusable="false">
                 <g transform="translate(10 10)">
                   <Place active />
                 </g>
@@ -118,17 +119,19 @@ export default function ProjectJournal({ project, onClose, lenisRef }) {
             </section>
           </div>
 
-          <section className="journal__block journal__results">
-            <h3>Where it got to</h3>
-            <dl className="journal__stats">
-              {project.stats.map((s) => (
-                <div key={s.label}>
-                  <dt className="tnum">{s.value}</dt>
-                  <dd>{s.label}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+          {project.stats.length > 0 && (
+            <section className="journal__block journal__results">
+              <h3>Where it got to</h3>
+              <dl className="journal__stats">
+                {project.stats.map((s) => (
+                  <div key={s.label}>
+                    <dt className="tnum">{s.value}</dt>
+                    <dd>{s.label}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
 
           <footer className="journal__foot">
             <ul className="journal__tags">

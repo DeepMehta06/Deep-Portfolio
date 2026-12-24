@@ -24,6 +24,20 @@ export default function WorldNav() {
   const [open, setOpen] = useState(false);
   const panelRef = useRef(null);
   const toggleRef = useRef(null);
+  const pillRef = useRef(null);
+  const [mark, setMark] = useState(null);
+
+  // One highlight that slides between links, instead of each link owning one.
+  useEffect(() => {
+    const place = () => {
+      const link = pillRef.current?.querySelector('[aria-current="true"]');
+      if (link?.offsetWidth) setMark({ x: link.offsetLeft, w: link.offsetWidth });
+    };
+    place();
+    document.fonts?.ready.then(place);
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [activeId]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -69,7 +83,14 @@ export default function WorldNav() {
       </a>
 
       <div className="world-nav__right">
-        <nav className="world-nav__pill" aria-label="Sections of this page">
+        <nav ref={pillRef} className="world-nav__pill" aria-label="Sections of this page">
+          {mark && (
+            <span
+              className="world-nav__mark"
+              aria-hidden="true"
+              style={{ width: mark.w, transform: `translateX(${mark.x}px)` }}
+            />
+          )}
           <ul>
             {SECTIONS.map((s) => (
               <li key={s.id}>

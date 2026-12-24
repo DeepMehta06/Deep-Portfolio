@@ -1,3 +1,6 @@
+import { Fragment } from "react";
+import { PHASES } from "../../world/dayCycle.js";
+
 /**
  * Mounted once at the root. Every scene references these filters and
  * gradients by id, which is what makes seven separately-authored scenes read
@@ -106,10 +109,6 @@ export default function WorldDefs() {
           <stop offset="100%" stopColor="var(--lamp)" stopOpacity="0" />
         </radialGradient>
 
-        <radialGradient id="g-sunshaft" cx="0.5" cy="0" r="1">
-          <stop offset="0%" stopColor="var(--light-warm)" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="var(--light-warm)" stopOpacity="0" />
-        </radialGradient>
 
         <linearGradient id="g-hill-near" x1="0" y1="0" x2="0.2" y2="1">
           <stop offset="0%" stopColor="#8fa87c" />
@@ -121,18 +120,7 @@ export default function WorldDefs() {
           <stop offset="100%" stopColor="#8aa78c" />
         </linearGradient>
 
-        <linearGradient id="g-hill-far" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="color-mix(in srgb, var(--sky-high) 55%, #9fb4c4)" />
-          <stop offset="100%" stopColor="color-mix(in srgb, var(--sky-low) 42%, #8fa6b8)" />
-        </linearGradient>
 
-        {/* Far mountains. Tinted toward the sky so they recede, but kept
-            dark enough at the ridge to still read as mass. */}
-        <linearGradient id="g-mountain" x1="0" y1="0" x2="0.1" y2="1">
-          <stop offset="0%" stopColor="#8a93ab" />
-          <stop offset="42%" stopColor="color-mix(in srgb, var(--sky-high) 42%, #7e8aa2)" />
-          <stop offset="100%" stopColor="color-mix(in srgb, var(--sky-low) 50%, #93a0ad)" />
-        </linearGradient>
 
         {/* Golden-hour ground. Warmer and darker than the daytime hills —
             at this hour the light is raking across the field, not falling
@@ -158,12 +146,29 @@ export default function WorldDefs() {
           <stop offset="100%" stopColor="#ecdcbf" />
         </linearGradient>
 
-        {/* Soft vignette used at the foot of interior scenes so content
-            always has somewhere quiet to sit. */}
-        <linearGradient id="g-floorfade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--ambient)" stopOpacity="0" />
-          <stop offset="100%" stopColor="var(--ambient)" stopOpacity="0.85" />
-        </linearGradient>
+        {/* Gradients that take their colour from the hour, one set per hour, so
+            a scene keeps its own light however far the page has scrolled. */}
+        {PHASES.map((h) => (
+          <Fragment key={h.id}>
+            <radialGradient id={`g-sunshaft-${h.id}`} cx="0.5" cy="0" r="1">
+              <stop offset="0%" stopColor={h.lightWarm} stopOpacity="0.5" />
+              <stop offset="100%" stopColor={h.lightWarm} stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id={`g-hill-far-${h.id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={`color-mix(in srgb, ${h.skyHigh} 55%, #9fb4c4)`} />
+              <stop offset="100%" stopColor={`color-mix(in srgb, ${h.skyLow} 42%, #8fa6b8)`} />
+            </linearGradient>
+            <linearGradient id={`g-mountain-${h.id}`} x1="0" y1="0" x2="0.1" y2="1">
+              <stop offset="0%" stopColor="#8a93ab" />
+              <stop offset="42%" stopColor={`color-mix(in srgb, ${h.skyHigh} 42%, #7e8aa2)`} />
+              <stop offset="100%" stopColor={`color-mix(in srgb, ${h.skyLow} 50%, #93a0ad)`} />
+            </linearGradient>
+            <linearGradient id={`g-floorfade-${h.id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={h.ambient} stopOpacity="0" />
+              <stop offset="100%" stopColor={h.ambient} stopOpacity="0.85" />
+            </linearGradient>
+          </Fragment>
+        ))}
       </defs>
     </svg>
   );

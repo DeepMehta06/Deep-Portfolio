@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { pointer } from "../../world/pointer.js";
 
 /*
   One small 3D object in an otherwise painted world.
@@ -26,7 +27,7 @@ function Robot() {
   const { viewport } = useThree();
 
   useFrame((state, delta) => {
-    const p = state.pointer;
+    const p = { x: pointer.x + 0.7, y: 0.1 - pointer.y };
     // The pointer is clamped so the robot never cranes right round, and
     // eased so it follows rather than snaps.
     target.current.x += (THREE.MathUtils.clamp(p.x, -1, 1) - target.current.x) * Math.min(1, delta * 3.5);
@@ -50,7 +51,7 @@ function Robot() {
   });
 
   return (
-    <group position={[0, -0.55, 0]} scale={1.08}>
+    <group position={[0, -0.53, 0]} scale={1}>
       {/* body */}
       <group ref={body}>
         <mesh castShadow position={[0, 0.3, 0]}>
@@ -91,13 +92,13 @@ function Robot() {
           <meshLambertMaterial color={CREAM} />
         </mesh>
         {/* visor */}
-        <mesh position={[0, 0.02, 0.235]}>
+        <mesh position={[0, 0.01, 0.2]} rotation={[Math.PI / 2, 0, 0]} scale={[1.16, 0.78, 0.86]}>
           <sphereGeometry args={[0.215, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
           <meshLambertMaterial color={INK} />
         </mesh>
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 0.1, 0.03, 0.31]}>
-            <sphereGeometry args={[0.052, 16, 12]} />
+          <mesh key={s} position={[s * 0.095, 0.02, 0.336]}>
+            <sphereGeometry args={[0.046, 16, 12]} />
             <meshBasicMaterial color="#ffe6b4" />
           </mesh>
         ))}
@@ -124,9 +125,10 @@ function Robot() {
   );
 }
 
-export default function DeskRobot() {
+export default function DeskRobot({ running = true }) {
   return (
     <Canvas
+      frameloop={running ? "always" : "never"}
       dpr={[1, 1.6]}
       camera={{ position: [0, 0.35, 3.1], fov: 34 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}

@@ -78,29 +78,30 @@
   /* Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-soft: cubic-bezier(0.33, 0.68, 0.3, 1);
+
+  --font-display: "Gambarino", Georgia, serif;
+  --font-body: "Synonym", system-ui, sans-serif;
+
+  font-synthesis-weight: none;
 }
 
 /*
-  Fraunces carries the storybook voice through its SOFT and WONK axes rather
-  than through a second decorative face. WONK swaps in the splayed, hand-cut
-  letterforms; SOFT rounds the terminals.
+  Gambarino carries the storybook voice and Synonym the reading. Both come from
+  Fontshare. Gambarino has one weight, so the browser must not fake a bolder one.
 */
 .font-display {
-  font-family: Fraunces, Georgia, serif;
-  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-family: var(--font-display);
   letter-spacing: -0.018em;
 }
 
 .font-display-plain {
-  font-family: Fraunces, Georgia, serif;
-  font-variation-settings: "SOFT" 30, "WONK" 0;
+  font-family: var(--font-display);
   letter-spacing: -0.012em;
 }
 
 /* Hand-annotation voice: used only for margin notes pinned into the scenery */
 .font-note {
-  font-family: Fraunces, Georgia, serif;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-family: var(--font-display);
   font-style: italic;
   letter-spacing: 0.005em;
 }

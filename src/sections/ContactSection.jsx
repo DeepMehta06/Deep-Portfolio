@@ -1,6 +1,7 @@
 import Scene, { SceneContent, SceneStage } from "../world/Scene.jsx";
 import NightBalcony from "../scenes/NightBalcony.jsx";
 import Reveal from "../components/shared/Reveal.jsx";
+import RevealHeading from "../components/shared/RevealHeading.jsx";
 import { contact, profile } from "../data/profile.js";
 import { useWorld } from "../world/WorldProvider.jsx";
 
@@ -48,15 +49,15 @@ export default function ContactSection() {
 
   return (
     <Scene id="contact" label="Contact" className="contact" tone="dark" travel={48}>
-      <SceneStage lightX="50%" lightY="86%" vignette={false}>
+      <SceneStage lightX="50%" lightY="86%">
         <NightBalcony />
       </SceneStage>
 
       <SceneContent className="contact__content">
         <div className="contact__col">
-          <Reveal as="h2" className="scene-heading contact__heading">
+          <RevealHeading className="scene-heading contact__heading">
             {contact.heading}
-          </Reveal>
+          </RevealHeading>
           <Reveal as="p" className="scene-lede contact__blurb" delay={0.08}>
             {contact.blurb}
           </Reveal>

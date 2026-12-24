@@ -1,11 +1,10 @@
 /*
   One sun, one sky, one day.
 
-  The whole page scrolls over a single fixed atmosphere. These keyframes are
-  sampled by scroll progress (0 at the top of Home, 1 at the bottom of
-  Contact) and written to CSS custom properties, so neighbouring sections are
-  never lit differently at their shared edge — the continuity between scenes
-  comes from here rather than from crossfading seven backgrounds.
+  Seven hours, keyed to scroll progress (0 at the top of Home, 1 at the bottom
+  of Contact). The sky crossfades between neighbouring hours as you scroll.
+  Each scene is lit by the hour it sits at and keeps that light, so scrolling
+  never forces a painted scene to be redrawn.
 */
 
 export const PHASES = [
@@ -130,81 +129,48 @@ export const PHASES = [
   },
 ];
 
-const hexToRgb = (hex) => {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+export const hourById = Object.fromEntries(PHASES.map((h) => [h.id, h]));
+
+/** The hour each section sits at. */
+export const SECTION_HOUR = {
+  home: "morning",
+  about: "late-morning",
+  skills: "afternoon",
+  projects: "golden",
+  experience: "sunset",
+  writing: "dusk",
+  contact: "night",
 };
 
-const rgbToHex = ([r, g, b]) =>
-  "#" +
-  [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
-
-const lerp = (a, b, t) => a + (b - a) * t;
-
-const lerpHex = (a, b, t) => {
-  const ca = hexToRgb(a);
-  const cb = hexToRgb(b);
-  return rgbToHex([
-    lerp(ca[0], cb[0], t),
-    lerp(ca[1], cb[1], t),
-    lerp(ca[2], cb[2], t),
-  ]);
-};
-
-const RGBA = /rgba?\(([^)]+)\)/;
-
-const lerpRgba = (a, b, t) => {
-  const pa = a.match(RGBA)[1].split(",").map(Number);
-  const pb = b.match(RGBA)[1].split(",").map(Number);
-  const out = [0, 1, 2].map((i) => Math.round(lerp(pa[i], pb[i], t)));
-  const alpha = lerp(pa[3] ?? 1, pb[3] ?? 1, t);
-  return `rgba(${out.join(", ")}, ${alpha.toFixed(3)})`;
-};
-
-/** Sample the atmosphere at a scroll progress in [0, 1]. */
-export function sampleDay(p) {
-  const t = Math.min(1, Math.max(0, p));
-  let i = 0;
-  while (i < PHASES.length - 2 && t > PHASES[i + 1].at) i += 1;
-  const a = PHASES[i];
-  const b = PHASES[i + 1];
-  const span = b.at - a.at;
-  const k = span === 0 ? 0 : (t - a.at) / span;
-  // Smootherstep keeps the light from changing linearly, which reads mechanical.
-  const e = k * k * k * (k * (k * 6 - 15) + 10);
-
+/** Light for one scene, as CSS variables scoped to that scene's root. */
+export function sceneLight(sectionId) {
+  const h = hourById[SECTION_HOUR[sectionId]] ?? PHASES[0];
   return {
-    id: e < 0.5 ? a.id : b.id,
-    skyHigh: lerpHex(a.skyHigh, b.skyHigh, e),
-    skyLow: lerpHex(a.skyLow, b.skyLow, e),
-    sunX: lerp(a.sunX, b.sunX, e),
-    sunY: lerp(a.sunY, b.sunY, e),
-    sunCore: lerpHex(a.sunCore, b.sunCore, e),
-    sunHalo: lerpRgba(a.sunHalo, b.sunHalo, e),
-    lightWarm: lerpHex(a.lightWarm, b.lightWarm, e),
-    lightCool: lerpHex(a.lightCool, b.lightCool, e),
-    haze: lerpRgba(a.haze, b.haze, e),
-    star: lerp(a.star, b.star, e),
-    ambient: lerpHex(a.ambient, b.ambient, e),
-    onAmbient: lerpHex(a.onAmbient, b.onAmbient, e),
-    onAmbientSoft: lerpHex(a.onAmbientSoft, b.onAmbientSoft, e),
+    "--light-warm": h.lightWarm,
+    "--light-cool": h.lightCool,
+    "--ambient": h.ambient,
+    "--on-ambient": h.onAmbient,
+    "--on-ambient-soft": h.onAmbientSoft,
   };
 }
 
-/** Write a sampled atmosphere onto the document root as CSS variables. */
-export function applyDay(day, root = document.documentElement) {
-  const s = root.style;
-  s.setProperty("--sky-high", day.skyHigh);
-  s.setProperty("--sky-low", day.skyLow);
-  s.setProperty("--sun-x", `${day.sunX}%`);
-  s.setProperty("--sun-y", `${day.sunY}%`);
-  s.setProperty("--sun-core", day.sunCore);
-  s.setProperty("--sun-glow", day.sunHalo);
-  s.setProperty("--light-warm", day.lightWarm);
-  s.setProperty("--light-cool", day.lightCool);
-  s.setProperty("--haze", day.haze);
-  s.setProperty("--star-opacity", day.star.toFixed(3));
-  s.setProperty("--ambient", day.ambient);
-  s.setProperty("--on-ambient", day.onAmbient);
-  s.setProperty("--on-ambient-soft", day.onAmbientSoft);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/** Which two hours to blend at a scroll progress, and where the sun is. */
+export function sampleHour(p) {
+  const t = Math.min(1, Math.max(0, p));
+  let index = 0;
+  while (index < PHASES.length - 2 && t > PHASES[index + 1].at) index += 1;
+  const a = PHASES[index];
+  const b = PHASES[index + 1];
+  const k = (t - a.at) / (b.at - a.at);
+  // Smootherstep: light that changes linearly reads as mechanical.
+  const mix = k * k * k * (k * (k * 6 - 15) + 10);
+  return {
+    index,
+    mix,
+    sunX: lerp(a.sunX, b.sunX, mix),
+    sunY: lerp(a.sunY, b.sunY, mix),
+    star: lerp(a.star, b.star, mix),
+  };
 }

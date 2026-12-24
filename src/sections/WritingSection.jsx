@@ -1,6 +1,7 @@
 import Scene, { SceneContent, SceneStage } from "../world/Scene.jsx";
 import ReadingCorner from "../scenes/ReadingCorner.jsx";
 import Reveal from "../components/shared/Reveal.jsx";
+import RevealHeading from "../components/shared/RevealHeading.jsx";
 import { entries, emptyState, FILTER_THRESHOLD } from "../data/writing.js";
 import { useWorld } from "../world/WorldProvider.jsx";
 
@@ -37,12 +38,13 @@ export default function WritingSection() {
 
       <SceneContent className="writing__content">
         <div className="writing__col">
-          <Reveal as="h2" className="scene-heading writing__heading">
+          <RevealHeading className="scene-heading writing__heading">
             {sorted.length ? "Notes from the corner." : emptyState.heading}
-          </Reveal>
+          </RevealHeading>
 
           {sorted.length === 0 ? (
-            <Reveal className="paper paper--tilt-l writing__empty" settle delay={0.06}>
+            <Reveal settle>
+              <div className="paper paper--tilt-l writing__empty">
               <span className="tape writing__empty-tape" aria-hidden="true" />
               <p className="writing__empty-body">{emptyState.body}</p>
               <p className="writing__empty-nudge annotation">{emptyState.nudge}</p>
@@ -50,6 +52,7 @@ export default function WritingSection() {
                 <button type="button" className="btn btn-wood" onClick={() => scrollTo("projects")}>
                   Read the projects instead
                 </button>
+              </div>
               </div>
             </Reveal>
           ) : (

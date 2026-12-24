@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Layer } from "../world/Scene.jsx";
 import { Wall, WindowFrame, Shelf, BookRow, BookStack, Mug, PaperSheet } from "./parts/objects.jsx";
 import { PottedPlant, HangingPlant, LeafMass, Vine } from "./parts/foliage.jsx";
@@ -7,11 +8,11 @@ const PAR = "xMinYMax slice";
 
 /* Each station in the workshop is wrapped in this, so the one the reader
    is on lifts slightly and warms up while the rest stay where they are. */
-function Station({ id, active, children, x = 0, y = 0 }) {
+function Station({ id, children, x = 0, y = 0 }) {
   return (
     <g
       transform={`translate(${x} ${y})`}
-      className={`station ${active === id ? "is-active" : ""}`}
+      className="station"
       data-station={id}
     >
       <g className="station__glow">
@@ -65,7 +66,7 @@ function Pegboard({ x, y, w = 364, h = 300 }) {
  * reader's column of text scrolls through, so the tools stay visible on
  * both sides of the words the whole way down.
  */
-export default function Workshop({ active = null }) {
+function Workshop() {
   return (
     <>
       <Layer depth={0.04}>
@@ -80,7 +81,7 @@ export default function Workshop({ active = null }) {
                 d={`M${WIN.x - 10} ${WIN.y + 150} L ${WIN.x + 60} ${WIN.y + 104} L ${WIN.x + 130} ${WIN.y + 148}
                     L ${WIN.x + 196} ${WIN.y + 96} L ${WIN.x + 262} ${WIN.y + 146} L ${WIN.x + 262} ${WIN.y + 220}
                     L ${WIN.x - 10} ${WIN.y + 220} Z`}
-                fill="url(#g-hill-far)"
+                fill="url(#g-hill-far-afternoon)"
               />
             </g>
             <g opacity="0.75" filter="url(#far)">
@@ -108,7 +109,7 @@ export default function Workshop({ active = null }) {
               <rect key={i} x={i * 160 - 300} y="736" width="3" height="180" fill="#4a3320" />
             ))}
           </g>
-          <rect x="-600" y="730" width="2700" height="200" fill="url(#g-floorfade)" opacity="0.4" />
+          <rect x="-600" y="730" width="2700" height="200" fill="url(#g-floorfade-afternoon)" opacity="0.4" />
 
           <WindowFrame {...WIN} cols={3} rows={2} frame={11} />
         </svg>
@@ -159,7 +160,7 @@ export default function Workshop({ active = null }) {
       {/* ── the six stations ── */}
       <Layer depth={0.3}>
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
-          <Station id="notebook" active={active} x={60} y={648}>
+          <Station id="notebook" x={60} y={648}>
             <ellipse cx="22" cy="2" rx="46" ry="5" fill="#000" opacity="0.18" />
             <g transform="rotate(-4)">
               <rect x="-18" y="-58" width="80" height="58" rx="3" fill="#8a6a52" />
@@ -175,7 +176,7 @@ export default function Workshop({ active = null }) {
             <path d="M92 -46 l 7 -8 l 3 5 z" fill="#4a3f35" />
           </Station>
 
-          <Station id="bench" active={active} x={222} y={648}>
+          <Station id="bench" x={222} y={648}>
             <ellipse cx="0" cy="2" rx="56" ry="5" fill="#000" opacity="0.18" />
             <rect x="-56" y="-10" width="112" height="10" rx="2" fill="#7d868c" />
             <g stroke="#6f8a7b" strokeWidth="2" opacity="0.85">
@@ -188,7 +189,7 @@ export default function Workshop({ active = null }) {
             ))}
           </Station>
 
-          <Station id="catalogue" active={active} x={372} y={648}>
+          <Station id="catalogue" x={372} y={648}>
             <ellipse cx="0" cy="2" rx="52" ry="5" fill="#000" opacity="0.18" />
             <rect x="-48" y="-104" width="96" height="104" rx="3" fill="url(#g-timber)" />
             <rect x="-48" y="-104" width="96" height="104" rx="3" fill="none" stroke="var(--timber-deep)" strokeWidth="3" />
@@ -211,7 +212,7 @@ export default function Workshop({ active = null }) {
             </g>
           </Station>
 
-          <Station id="instruments" active={active} x={1086} y={648}>
+          <Station id="instruments" x={1086} y={648}>
             <ellipse cx="0" cy="2" rx="58" ry="5" fill="#000" opacity="0.18" />
             <rect x="-56" y="-78" width="112" height="78" rx="4" fill="#6f7a74" />
             <rect x="-56" y="-78" width="112" height="78" rx="4" fill="none" stroke="#4e5a55" strokeWidth="3" />
@@ -232,16 +233,14 @@ export default function Workshop({ active = null }) {
             <path d="M-46 -16 L -30 -22 L -18 -12 L -4 -26 L 10 -15 L 26 -24 L 46 -18" fill="none" stroke="var(--peach)" strokeWidth="2" strokeLinecap="round" />
           </Station>
 
-          <Station id="rack" active={active} x={1246} y={648}>
+          <Station id="rack" x={1246} y={648}>
             <ellipse cx="0" cy="2" rx="46" ry="5" fill="#000" opacity="0.18" />
             <rect x="-40" y="-116" width="80" height="116" rx="3" fill="#59616b" />
             <rect x="-40" y="-116" width="80" height="116" rx="3" fill="none" stroke="#3f464e" strokeWidth="3" />
             {[0, 1, 2, 3].map((i) => (
               <g key={i} transform={`translate(-32 ${-108 + i * 27})`}>
                 <rect width="64" height="20" rx="2" fill="#737d88" />
-                <circle cx="54" cy="10" r="3" fill={i === 1 ? "var(--sage)" : "var(--peach)"}>
-                  <animate attributeName="opacity" values="1;0.3;1" dur={`${2 + i * 0.7}s`} repeatCount="indefinite" />
-                </circle>
+                <circle className="anim-blink" style={{ animationDuration: `${2 + i * 0.7}s` }} cx="54" cy="10" r="3" fill={i === 1 ? "var(--sage)" : "var(--peach)"} />
                 <g fill="#4f5861">
                   {[0, 1, 2, 3, 4].map((j) => (
                     <rect key={j} x={6 + j * 8} y="6" width="5" height="8" rx="1" />
@@ -251,7 +250,7 @@ export default function Workshop({ active = null }) {
             ))}
           </Station>
 
-          <Station id="monitor" active={active} x={1392} y={648}>
+          <Station id="monitor" x={1392} y={648}>
             <ellipse cx="0" cy="2" rx="52" ry="5" fill="#000" opacity="0.18" />
             <rect x="-16" y="-14" width="32" height="14" rx="2" fill="#b9bfc5" />
             <rect x="-48" y="-92" width="96" height="78" rx="6" fill="#cfd5da" />
@@ -273,7 +272,7 @@ export default function Workshop({ active = null }) {
         </svg>
       </Layer>
 
-      <Layer depth={0.8}>
+      <Layer depth={0.8} className="scene-layer--sway">
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           <g filter="url(#wet)" opacity="0.85">
             <LeafMass x={-120} y={-80} w={300} h={210} count={16} seed={241} scale={1.8} fill="#44603e" dark="#2f452c" origin="10% 0%" />
@@ -286,3 +285,5 @@ export default function Workshop({ active = null }) {
     </>
   );
 }
+
+export default memo(Workshop);

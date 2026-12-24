@@ -84,7 +84,7 @@ export function LeafMass({
   fill = "url(#g-leaf)",
   dark = "url(#g-leaf-dark)",
   opacity = 1,
-  className = "anim-sway",
+  className = "",
   origin = "50% 0%",
 }) {
   const leaves = useMemo(() => {

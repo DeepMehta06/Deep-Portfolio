@@ -1,28 +1,92 @@
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Scene, { SceneContent, SceneStage } from "../world/Scene.jsx";
 import SunsetStudio from "../scenes/SunsetStudio.jsx";
 import Reveal from "../components/shared/Reveal.jsx";
-import { research, training } from "../data/experience.js";
+import RevealHeading from "../components/shared/RevealHeading.jsx";
+import { experienceHeading, roles, training } from "../data/experience.js";
+import useReducedMotion from "../hooks/useReducedMotion.js";
 
-/* The pipeline drawn as one continuous run rather than five cards. */
+gsap.registerPlugin(ScrollTrigger);
+
+/* One continuous run: the thread draws itself down the stages as you scroll,
+   and each stage lights when the thread reaches it. */
 function Pipeline({ steps }) {
+  const ref = useRef(null);
+  const reduced = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (reduced) return;
+      const scrub = { trigger: ref.current, start: "top 78%", end: "bottom 52%", scrub: 0.4 };
+      gsap.fromTo(".pipeline__thread i", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: scrub });
+      gsap.utils.toArray(".pipeline__step").forEach((step) => {
+        ScrollTrigger.create({
+          trigger: step,
+          start: "top 66%",
+          onEnter: () => step.classList.add("is-lit"),
+          onLeaveBack: () => step.classList.remove("is-lit"),
+        });
+      });
+    },
+    { scope: ref, dependencies: [reduced] }
+  );
+
   return (
-    <ol className="pipeline">
-      {steps.map((s, i) => (
-        <li key={s.step} className="pipeline__step">
-          <span className="pipeline__marker" aria-hidden="true">
-            <svg viewBox="0 0 18 18" width="16" height="16" focusable="false">
-              <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
-              <circle cx="9" cy="9" r="2.4" fill="currentColor" />
-            </svg>
-          </span>
-          <div>
-            <p className="pipeline__name">{s.step}</p>
-            <p className="pipeline__detail">{s.detail}</p>
+    <div ref={ref} className={`pipeline-wrap ${reduced ? "is-still" : ""}`}>
+      <span className="pipeline__thread" aria-hidden="true">
+        <i />
+      </span>
+      <ol className="pipeline">
+        {steps.map((s) => (
+          <li key={s.step} className="pipeline__step">
+            <span className="pipeline__marker" aria-hidden="true" />
+            <div>
+              <p className="pipeline__name">{s.step}</p>
+              <p className="pipeline__detail">{s.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Role({ role, flip }) {
+  return (
+    <Reveal settle className="experience__post-wrap">
+      <article className={`paper experience__post ${flip ? "paper--tilt-r" : ""}`}>
+        <span className={`tape ${flip ? "experience__figure-tape" : "experience__post-tape"}`} aria-hidden="true" />
+        <h3 className="experience__role">{role.role}</h3>
+        <p className="experience__org">{role.org}</p>
+        <p className="experience__period tnum">{role.period}</p>
+
+        {role.work.map((w) => (
+          <div key={w.title} className="experience__work">
+            <h4 className="experience__subhead">{w.title}</h4>
+            <p className="experience__summary">{w.text}</p>
           </div>
-          {i < steps.length - 1 && <span className="pipeline__rule" aria-hidden="true" />}
-        </li>
-      ))}
-    </ol>
+        ))}
+
+        {role.pipeline && (
+          <>
+            <h4 className="experience__subhead">{role.pipelineTitle}</h4>
+            <Pipeline steps={role.pipeline} />
+          </>
+        )}
+
+        <h4 className="experience__subhead">{role.tagsTitle}</h4>
+        <ul className="experience__methods">
+          {role.tags.map((m) => (
+            <li key={m} className="chip">
+              {m}
+            </li>
+          ))}
+        </ul>
+      </article>
+    </Reveal>
   );
 }
 
@@ -35,39 +99,19 @@ export default function ExperienceSection() {
 
       <SceneContent className="experience__content">
         <div className="experience__col">
-          <Reveal as="h2" className="scene-heading experience__heading">
-            {research.heading}
-          </Reveal>
+          <RevealHeading className="scene-heading experience__heading">{experienceHeading}</RevealHeading>
 
-          <Reveal className="paper experience__post" settle delay={0.06}>
-            <span className="tape experience__post-tape" aria-hidden="true" />
-            <div className="experience__post-head">
-              <h3 className="experience__role">{research.role}</h3>
-              <p className="experience__org">{research.org}</p>
-              <p className="experience__period tnum">{research.period}</p>
-            </div>
-            <p className="experience__summary">{research.summary}</p>
+          {roles.map((r, i) => (
+            <Role key={r.id} role={r} flip={i % 2 === 1} />
+          ))}
 
-            <h4 className="experience__subhead">The pipeline, in order</h4>
-            <Pipeline steps={research.pipeline} />
-
-            <h4 className="experience__subhead">Methods it rests on</h4>
-            <ul className="experience__methods">
-              {research.methods.map((m) => (
-                <li key={m} className="chip">
-                  {m}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-
-          <Reveal className="experience__training" delay={0.06}>
-            <h3 className="experience__subhead experience__subhead--major">Research training</h3>
+          <Reveal className="experience__training">
+            <h3 className="experience__subhead experience__subhead--major">Courses and certifications</h3>
             <ul>
               {training.map((t) => (
                 <li key={t.org}>
                   <p className="experience__training-org">{t.org}</p>
-                  <p className="experience__training-items">{t.items.join(" · ")}</p>
+                  <p className="experience__training-items">{t.items.join(", ")}</p>
                 </li>
               ))}
             </ul>

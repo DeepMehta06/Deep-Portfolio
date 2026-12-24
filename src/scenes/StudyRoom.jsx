@@ -74,7 +74,7 @@ export default function StudyRoom() {
                 d={`M${WIN.x - 10} ${WIN.y + 196} L ${WIN.x + 54} ${WIN.y + 132} L ${WIN.x + 118} ${WIN.y + 178}
                     L ${WIN.x + 186} ${WIN.y + 108} L ${WIN.x + 262} ${WIN.y + 184} L ${WIN.x + 340} ${WIN.y + 146}
                     L ${WIN.x + 340} ${WIN.y + 312} L ${WIN.x - 10} ${WIN.y + 312} Z`}
-                fill="url(#g-hill-far)"
+                fill="url(#g-hill-far-late-morning)"
               />
             </g>
             <g filter="url(#far)" opacity="0.92">
@@ -116,7 +116,7 @@ export default function StudyRoom() {
           </g>
 
           <Wall x={-600} y={-500} w={2700} h={1260} holes={[WIN]} />
-          <rect x="-600" y="-500" width="2700" height="1260" fill="url(#g-sunshaft)" opacity="0.26" />
+          <rect x="-600" y="-500" width="2700" height="1260" fill="url(#g-sunshaft-late-morning)" opacity="0.26" />
 
           {/* the pool of light the window throws onto the wall */}
           <path
@@ -135,7 +135,7 @@ export default function StudyRoom() {
             ))}
           </g>
           <path d="M620 766 L 1250 766 L 1360 900 L 700 900 Z" fill="var(--light-warm)" opacity="0.14" />
-          <rect x="-600" y="760" width="2700" height="200" fill="url(#g-floorfade)" opacity="0.45" />
+          <rect x="-600" y="760" width="2700" height="200" fill="url(#g-floorfade-late-morning)" opacity="0.45" />
 
           <WindowFrame {...WIN} cols={2} rows={3} frame={14} />
           <Curtain x={96} y={222} w={58} h={360} delay={0.4} />
@@ -221,7 +221,7 @@ export default function StudyRoom() {
         </svg>
       </Layer>
 
-      <Layer depth={0.78}>
+      <Layer depth={0.78} className="scene-layer--sway">
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           <g filter="url(#wet)" opacity="0.88">
             <LeafMass

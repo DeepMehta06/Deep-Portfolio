@@ -62,7 +62,7 @@ export default function SunsetStudio() {
                 d={`M${WIN.x - 10} ${WIN.y + 214} L ${WIN.x + 70} ${WIN.y + 140} L ${WIN.x + 150} ${WIN.y + 198}
                     L ${WIN.x + 236} ${WIN.y + 112} L ${WIN.x + 330} ${WIN.y + 196} L ${WIN.x + 420} ${WIN.y + 150}
                     L ${WIN.x + 420} ${WIN.y + 342} L ${WIN.x - 10} ${WIN.y + 342} Z`}
-                fill="url(#g-mountain)"
+                fill="url(#g-mountain-sunset)"
               />
             </g>
             <g filter="url(#far)" opacity="0.9">
@@ -95,7 +95,7 @@ export default function SunsetStudio() {
 
           <rect x="-600" y="730" width="2700" height="400" fill="#6f553a" />
           <rect x="-600" y="730" width="2700" height="6" fill="#c08f5c" opacity="0.5" />
-          <rect x="-600" y="730" width="2700" height="220" fill="url(#g-floorfade)" opacity="0.4" />
+          <rect x="-600" y="730" width="2700" height="220" fill="url(#g-floorfade-sunset)" opacity="0.4" />
 
           <WindowFrame {...WIN} cols={3} rows={2} frame={14} />
         </svg>
@@ -157,7 +157,7 @@ export default function SunsetStudio() {
         </svg>
       </Layer>
 
-      <Layer depth={0.75}>
+      <Layer depth={0.75} className="scene-layer--sway">
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           <g filter="url(#wet)" opacity="0.85">
             <LeafMass x={1210} y={-90} w={340} h={240} count={20} seed={531} scale={1.9} fill="#3d5438" dark="#2a3c27" origin="90% 0%" />

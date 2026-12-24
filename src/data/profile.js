@@ -1,7 +1,6 @@
 /*
   Single source of truth for identity, education, achievements and contact.
-  Every value here already existed in the repository before the redesign —
-  nothing has been added, upgraded or invented.
+  Matches the December 2026 resume in public/resume.pdf.
 */
 
 export const profile = {
@@ -23,8 +22,8 @@ export const intro = {
 export const about = {
   heading: "Still early, already building for real users.",
   paragraphs: [
-    "I'm a Computer Science undergrad who got pulled toward machine learning through retrieval and causal systems — the kind of ML where getting it wrong has real consequences, not just a worse leaderboard score. Most of what I've built has gone toward people outside a classroom: insurance consumers, rural health workers, farmers.",
-    "Lately that's meant atmospheric data research as an ML Research Intern at IIRS, ISRO — applying causal discovery methods like PCMCI+ and Granger causality to disentangle aerosol and moisture signals in noisy satellite data. It's one part of a broader interest in making models trustworthy on data that was never clean to begin with.",
+    "I'm a third-year Computer Science undergrad who got pulled toward machine learning through retrieval and causal systems, the kind of ML where getting it wrong has real consequences, not just a worse leaderboard score. The same habits run through most of what I build: evidence you can check, causes rather than correlations, and results from a test that can't flatter the model.",
+    "Right now that's split across two internships. At IIRS, ISRO, I work on satellite lidar and causal analysis of noisy atmospheric data. At SPJIMR, I'm building a stock market simulation platform for professors and their students.",
   ],
 };
 
@@ -46,15 +45,15 @@ export const education = [
 export const achievements = [
   {
     title: "Domain Winner, Quasar 4.0 National Hackathon",
-    detail: "1st place, Smart Agriculture track, 100+ teams",
+    detail: "1st place, Smart Agriculture track, 500+ teams, VPPCOE, January 2026",
   },
   {
     title: "1st Place, IIT Hyderabad Blockchain Hackathon",
-    detail: "Decentralized app for financial transparency",
+    detail: "Decentralized app for transparent, secure fund disbursement, January 2026",
   },
   {
     title: "Five-time National Case Study Finalist",
-    detail: "Across engineering and business institutes",
+    detail: "Final rounds at premier engineering and business institutes across India",
   },
 ];
 

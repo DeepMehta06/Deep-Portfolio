@@ -80,7 +80,7 @@ export default function ReadingCorner() {
           <Wall x={-600} y={-500} w={2700} h={1230} holes={[WIN]} fill="#d6c3a6" />
           <rect x="-600" y="708" width="2700" height="420" fill="#5f4a33" />
           <rect x="-600" y="708" width="2700" height="6" fill="#a97f52" opacity="0.5" />
-          <rect x="-600" y="708" width="2700" height="240" fill="url(#g-floorfade)" opacity="0.22" />
+          <rect x="-600" y="708" width="2700" height="240" fill="url(#g-floorfade-dusk)" opacity="0.22" />
 
           {/* a rug under the chair */}
           <g transform="translate(1092 790)">
@@ -139,7 +139,7 @@ export default function ReadingCorner() {
         </svg>
       </Layer>
 
-      <Layer depth={0.76}>
+      <Layer depth={0.76} className="scene-layer--sway">
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           <g filter="url(#wet)" opacity="0.9">
             <LeafMass x={-130} y={-70} w={320} h={230} count={18} seed={711} scale={1.9} fill="#36492f" dark="#253221" origin="10% 0%" />

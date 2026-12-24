@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { Layer } from "../world/Scene.jsx";
 import { House, Lantern, Railing, Mug } from "./parts/objects.jsx";
 import { Bush, Cypress, Grass, PottedPlant, Vine, LeafMass, Blossom } from "./parts/foliage.jsx";
@@ -61,33 +60,7 @@ function ShootingStar({ delay = 0 }) {
  * here is the balcony, the town below it, and the cat.
  */
 export default function NightBalcony() {
-  const [look, setLook] = useState(null);
-  const svgRef = useRef(null);
   const reduced = useReducedMotion();
-
-  // The cat watches the pointer. It never watches a touch, and it never
-  // watches anything under reduced motion.
-  useEffect(() => {
-    if (reduced) return undefined;
-    const onMove = (e) => {
-      if (e.pointerType === "touch") return;
-      const el = svgRef.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width * 0.78;
-      const cy = r.top + r.height * 0.64;
-      const dx = (e.clientX - cx) / (r.width * 0.5);
-      const dy = (e.clientY - cy) / (r.height * 0.5);
-      setLook({ x: dx, y: dy });
-    };
-    const onLeave = () => setLook(null);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerleave", onLeave);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerleave", onLeave);
-    };
-  }, [reduced]);
 
   return (
     <>
@@ -135,7 +108,7 @@ export default function NightBalcony() {
 
       {/* the balcony */}
       <Layer depth={0.3}>
-        <svg ref={svgRef} viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           {/* planting along the balcony edge */}
           <g opacity="0.95">
             <Bush x={-40} y={706} w={150} h={62} seed={901} fill="#2f4535" shade="#223328" light="#3e5742" />
@@ -147,7 +120,7 @@ export default function NightBalcony() {
           <Railing x={-80} y={660} w={1620} h={72} posts={22} />
 
           {/* the cat, up on the rail */}
-          <SittingCat x={1042} y={666} scale={1.08} look={look} glowEyes />
+          <SittingCat x={1042} y={666} scale={1.08} watching glowEyes />
 
           {/* floor of the balcony */}
           <rect x="-200" y="730" width="1900" height="220" fill="#44362a" />
@@ -173,7 +146,7 @@ export default function NightBalcony() {
       </Layer>
 
       {/* nearest planting, out of focus */}
-      <Layer depth={0.72}>
+      <Layer depth={0.72} className="scene-layer--sway">
         <svg viewBox="0 0 1440 900" preserveAspectRatio={PAR} focusable="false">
           <g filter="url(#wet)" opacity="0.92">
             <LeafMass x={-140} y={-70} w={330} h={240} count={18} seed={913} scale={1.95} fill="#24341f" dark="#17220f" origin="10% 0%" />

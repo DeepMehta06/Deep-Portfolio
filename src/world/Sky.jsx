@@ -1,35 +1,43 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import gsap from "gsap";
+import { PHASES, sampleHour } from "./dayCycle.js";
+import { useWorld } from "./WorldProvider.jsx";
 import useReducedMotion from "../hooks/useReducedMotion.js";
+import { makeRand } from "../scenes/parts/rand.js";
 
-/* Deterministic scatter so the sky is identical on every load. */
-function mulberry(seed) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+/*
+  The single fixed atmosphere every section scrolls over.
+
+  Each hour is painted once as its own full-screen layer. Scrolling only
+  crossfades two neighbouring hours and moves the sun, so nothing is repainted
+  while the page moves: the compositor does all of it.
+*/
+
+const hourBackground = (h) =>
+  `linear-gradient(to bottom, transparent 55%, ${h.haze} 100%),
+   linear-gradient(to bottom, ${h.skyHigh} 0%, color-mix(in srgb, ${h.skyHigh} 45%, ${h.skyLow}) 52%, ${h.skyLow} 100%)`;
+
+const sunBackground = (h) =>
+  `radial-gradient(circle, ${h.sunCore} 0%, ${h.sunHalo} 13%, transparent 66%)`;
 
 function useStars(count = 90) {
   return useMemo(() => {
-    const rand = mulberry(20260601);
+    const rand = makeRand(20260601);
     return Array.from({ length: count }, () => ({
       x: rand() * 100,
       y: rand() * 72,
-      r: 0.5 + rand() * 1.25,
-      delay: rand() * 7,
+      size: 1.2 + rand() * 2.2,
+      delay: -rand() * 7,
       dur: 3.5 + rand() * 5,
       bright: 0.45 + rand() * 0.55,
+      twinkles: rand() > 0.72,
     }));
   }, [count]);
 }
 
 function useClouds() {
   return useMemo(() => {
-    const rand = mulberry(77001);
+    const rand = makeRand(77001);
     return Array.from({ length: 7 }, (_, i) => ({
       id: i,
       y: 6 + rand() * 34,
@@ -47,45 +55,72 @@ function useClouds() {
   }, []);
 }
 
-/**
- * The single fixed atmosphere every section scrolls over. Its colours come
- * from the CSS variables that the day cycle rewrites each frame, so this
- * component never re-renders while you scroll.
- */
 export default function Sky() {
   const stars = useStars();
   const clouds = useClouds();
   const reduced = useReducedMotion();
+  const { progressRef } = useWorld();
+  const root = useRef(null);
+
+  useEffect(() => {
+    const el = root.current;
+    const hours = [...el.querySelectorAll(".world-sky__hour")];
+    const suns = [...el.querySelectorAll(".world-sky__sun i")];
+    const sun = el.querySelector(".world-sky__sun");
+    const starLayer = el.querySelector(".world-sky__stars");
+    const cloudLayer = el.querySelector(".world-sky__clouds");
+    let last = -1;
+
+    const show = (node, value) => {
+      node.style.opacity = value;
+      node.style.visibility = value > 0.001 ? "visible" : "hidden";
+    };
+
+    const paint = () => {
+      const p = progressRef.current;
+      if (Math.abs(p - last) < 0.0002) return;
+      last = p;
+      const { index, mix, sunX, sunY, star } = sampleHour(p);
+      hours.forEach((h, i) => show(h, i === index ? 1 : i === index + 1 ? mix : 0));
+      suns.forEach((s, i) => show(s, i === index ? 1 - mix : i === index + 1 ? mix : 0));
+      sun.style.transform = `translate3d(${sunX}vw, ${sunY}vh, 0)`;
+      show(starLayer, star);
+      starLayer.toggleAttribute("data-asleep", star <= 0.001);
+      cloudLayer.style.opacity = 1 - star * 0.78;
+    };
+
+    paint();
+    gsap.ticker.add(paint);
+    return () => gsap.ticker.remove(paint);
+  }, [progressRef]);
 
   return (
-    <div className="world-sky" aria-hidden="true">
-      <div className="world-sky__gradient" />
-      <div className="world-sky__sun" />
+    <div ref={root} className="world-sky" aria-hidden="true">
+      {PHASES.map((h) => (
+        <div key={h.id} className="world-sky__hour" style={{ background: hourBackground(h) }} />
+      ))}
 
-      <svg
-        className="world-sky__stars"
-        viewBox="0 0 100 72"
-        preserveAspectRatio="none"
-        focusable="false"
-      >
+      <div className="world-sky__sun">
+        {PHASES.map((h) => (
+          <i key={h.id} style={{ background: sunBackground(h) }} />
+        ))}
+      </div>
+
+      <div className="world-sky__stars">
         {stars.map((s, i) => (
-          <circle
+          <i
             key={i}
-            cx={s.x}
-            cy={s.y}
-            r={s.r * 0.12}
-            fill="#fdf6e6"
-            opacity={s.bright}
-            style={
-              reduced
-                ? undefined
-                : {
-                    animation: `star-twinkle ${s.dur}s ease-in-out ${s.delay}s infinite`,
-                  }
-            }
+            style={{
+              left: `${s.x}%`,
+              top: `${s.y}%`,
+              width: s.size,
+              height: s.size,
+              opacity: s.bright,
+              animation: s.twinkles && !reduced ? `star-twinkle ${s.dur}s ease-in-out ${s.delay}s infinite` : undefined,
+            }}
           />
         ))}
-      </svg>
+      </div>
 
       <div className="world-sky__clouds">
         {clouds.map((c) => (
@@ -100,12 +135,11 @@ export default function Sky() {
               top: `${c.y}%`,
               opacity: c.opacity,
               "--s": c.scale,
-              animationDuration: reduced ? undefined : `${c.dur}s`,
-              animationDelay: reduced ? undefined : `${c.delay}s`,
-              animationPlayState: reduced ? "paused" : "running",
+              animationDuration: `${c.dur}s`,
+              animationDelay: `${c.delay}s`,
             }}
           >
-            <g fill="var(--cloud-fill, rgba(255,255,255,0.78))">
+            <g fill="#fffaf0">
               {c.puffs.map((p, i) => (
                 <ellipse key={i} cx={20 + p.cx} cy={20 + p.cy * 0.4} rx={p.rx} ry={p.ry} />
               ))}
@@ -114,8 +148,6 @@ export default function Sky() {
           </svg>
         ))}
       </div>
-
-      <div className="world-sky__haze" />
     </div>
   );
 }

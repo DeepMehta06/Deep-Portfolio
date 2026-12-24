@@ -28,7 +28,6 @@
   background: linear-gradient(165deg, #fdf7ea, var(--cream-deep));
   color: var(--ink);
   font-size: 1rem;
-  font-variation-settings: "SOFT" 60, "WONK" 1;
   letter-spacing: -0.015em;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.7) inset,
@@ -52,6 +51,7 @@
 
 @media (min-width: 900px) {
   .world-nav__pill {
+    position: relative;
     display: block;
     background: linear-gradient(165deg, #fdf7ea, var(--cream-deep));
     border-radius: 999px;
@@ -82,10 +82,19 @@
   }
   .world-nav__pill a[aria-current="true"] {
     color: var(--coral-ink);
-    background: rgba(232, 113, 74, 0.1);
   }
-  /* A brushed underline rather than a pill fill doing all the work. */
-  .world-nav__pill a[aria-current="true"]::after {
+  .world-nav__mark {
+    position: absolute;
+    left: 0;
+    top: 0.32rem;
+    bottom: 0.32rem;
+    border-radius: 999px;
+    background: rgba(232, 113, 74, 0.13);
+    transition:
+      transform 0.75s var(--ease-out-expo),
+      width 0.75s var(--ease-out-expo);
+  }
+  .world-nav__mark::after {
     content: "";
     position: absolute;
     left: 0.95rem;
@@ -94,7 +103,6 @@
     height: 2px;
     border-radius: 2px;
     background: var(--coral);
-    opacity: 0.85;
   }
 }
 
@@ -204,7 +212,6 @@
   place-items: center;
   padding: clamp(0.75rem, 3vw, 2.5rem);
   background: rgba(32, 25, 20, 0.52);
-  backdrop-filter: blur(3px);
   animation: fade-in 0.3s var(--ease-soft);
 }
 
@@ -250,10 +257,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: var(--paper-grain);
-  background-size: 180px 180px;
-  mix-blend-mode: multiply;
-  opacity: 0.4;
+  background-image: var(--grain-ink);
   border-radius: inherit;
 }
 
@@ -297,8 +301,7 @@
 /* ───────────────────────── Shared content furniture ───────────────────────── */
 
 .scene-heading {
-  font-family: Fraunces, Georgia, serif;
-  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-family: var(--font-display);
   font-weight: 500;
   font-size: var(--step-4);
   line-height: 1.08;
@@ -350,8 +353,7 @@
 
 .journal__title {
   margin-top: 0.1rem;
-  font-family: Fraunces, Georgia, serif;
-  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 1.3rem + 2.4vw, 2.9rem);
   font-weight: 500;
   line-height: 1.04;
@@ -427,8 +429,7 @@
 }
 
 .journal__block h3 {
-  font-family: Fraunces, Georgia, serif;
-  font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-family: var(--font-display);
   font-size: 1.04rem;
   font-weight: 500;
   color: var(--ink);

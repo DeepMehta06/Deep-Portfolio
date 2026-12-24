@@ -6,17 +6,35 @@ starlit balcony. Everything lives at `/`.
 
 ## 1. The idea the whole site is built on
 
-The page scrolls over a **single fixed atmosphere** — one sky, one sun, one
-day. `src/world/dayCycle.js` holds seven keyframes (morning → late morning →
-afternoon → golden → sunset → dusk → night) and samples them from scroll
-progress, writing the result to CSS custom properties every frame. Every scene
-reads those properties for its lighting.
+The page scrolls over a **single fixed atmosphere**: one sky, one sun, one day.
+`src/world/dayCycle.js` holds seven hours (morning to night). Each section is
+painted in the light of its own hour (`sceneLight(id)`), and `Sky.jsx`
+crossfades seven finished skies behind the page as you travel. Windows cut into
+interior walls are **real holes**, so that sky shows through every one of them.
 
-This is what makes the sections feel like one place rather than seven: adjacent
-scenes are never lit differently at their shared edge, because they are lit by
-the same travelling sun. Windows cut into interior walls are **real holes** —
-nothing is painted inside them — so the sky behind the page shows through
-every one of them.
+### The performance rule
+
+**Scenes are painted once, then only moved with `transform` and `opacity`.**
+No CSS variable is written per scroll frame, and there is no `mix-blend-mode`
+or `backdrop-filter` over a scene. The earlier version did both and repainted
+every SVG on every frame.
+
+Measured with headless Chrome on this laptop (Intel UHD, 1536x864): scrolling
+went from **8-11 fps to 50-60 fps** depending on the section. Re-measure before
+adding anything that paints during scroll.
+
+Motion is built from `Scene.jsx` (camera push and pointer parallax by
+`depth`), `Seam.jsx` (the branch between two places), `RevealHeading.jsx`,
+`Reveal.jsx`, `Tilt.jsx` and `src/world/pointer.js` (one eased pointer that
+the scenes, the balcony cat and the robot share). A scene's loops run only
+while it is on screen (`data-onscreen`), and its layers are hidden once it is
+more than a screen away (`data-awake`).
+
+Cards, text and headings enter through `src/lib/arrive.js`: ScrollTrigger picks
+the moment and the browser's compositor runs the transform and opacity. Do not
+go back to 3D folds, elastic easing or animated `box-shadow` on cards; they
+redraw text every frame and read as stutter. Hover effects on cards wait for
+the pointer to rest, because cards slide under a still pointer during a scroll.
 
 | Section | Place | Hour |
 |---|---|---|
@@ -27,6 +45,12 @@ every one of them.
 | `#experience` | The research studio | Sunset |
 | `#writing` | The reading corner | Dusk |
 | `#contact` | The balcony | Night |
+
+### Phones and low-powered machines
+
+`src/lib/lite.js` adds `is-lite` to `<html>` on touch devices and machines with 4 or fewer cores or 4 GB. There the paintings hold still (no motion inside drawings, no scroll parallax); sky, clouds, birds and entrances still move.
+
+Do not use SVG `<animate>` (SMIL): one blinking light forced a full repaint and re-layerize of the page every frame, on every device, and CSS cannot pause it off screen.
 
 ## 2. Artwork
 
@@ -44,42 +68,38 @@ things, all in `src/scenes/parts/WorldDefs.jsx` and `src/styles/scenes.css`:
 
 - the `wet` / `wet-soft` displacement filters, which knock every contour off
   true so nothing looks like it came out of a vector tool;
-- one **paper-grain pass** over every scene (`.scene__grain`);
-- one **lighting pass** per scene (`.scene__light` + `.scene__shade`), a warm
-  pool where that room's window is and a cool falloff away from it.
+- one **finish pass** per scene (`.scene__finish`): light, shade and paper grain
+  flattened into a single overlay.
 
-The only raster asset on the critical path is the hero video.
+No raster scene art is on the critical path.
 
-### Hero video
+### Hero
 
-`public/videos/no-watermark.mp4` (1672×940, 5 s, no watermark).
-
-Its last frame does not match its first, so `AmbientVideo` runs **two copies a
-hair out of phase and cross-fades through the seam** — a seamless loop with no
-re-encoding. Measured seam before the fix: mean ΔRGB 14.5, max 246.
-
-**The landing page no longer uses this video.** The hero is the painted scene in
-`src/scenes/MorningWindow.jsx` (window over the valley, desk, sleeping cat), as
-every other section is. The video file is still in `public/videos/` but nothing
-references it, and the `AmbientVideo` crossfade-loop component was removed. The
-loader's progress follows fonts and page load, not the video.
+The hero is the painted scene in `src/scenes/MorningWindow.jsx`, by choice, not
+a video. `public/videos/no-watermark.mp4` is still in the repository but
+nothing references it.
 
 ### Only 3D element
 
 `src/components/three/DeskRobot.jsx` — a small matte robot on the workshop
-bench whose head follows the pointer. Three.js is in its own lazy chunk and is
-only fetched on a wide, fine-pointer, non-reduced-motion viewport once the
-workshop scrolls into view. `RobotStill.jsx` is the painted fallback
-everywhere else.
+bench whose head follows the pointer. Three.js is in its own lazy chunk, only
+fetched on a wide, fine-pointer, non-reduced-motion viewport once the reader has
+arrived and stopped scrolling: opening a WebGL context stalls the page, for about
+850 ms when it happened during load. It renders only while it is near the screen.
+`RobotStill.jsx` is the painted fallback everywhere else.
 
 ### Loading screen and soundtrack
 
-`src/components/shared/Loader.jsx` is a sunrise over the same valley and the
-same cat. Real load progress (fonts plus the hero clip's `readyState`) drives
-one CSS variable, `--p`, which the sky, sun, stars, ridge colours and village
-lamps all read. It never runs faster than 2.6 s, gives up waiting after 7 s,
-and then offers **Enter with sound** or **Enter quietly**. That click is also
-the user gesture browsers require before playing audio.
+`Loader.jsx` with `LoaderScene.jsx` is a sunrise over the valley with the same
+cat. There is nothing to click: when the page is ready the camera flies over
+the hills into the light and lands at the desk. A click or a key press skips
+ahead. It lasts about 6 s, never less than 3 s of sunrise, and stops waiting
+for the network after 7 s.
+
+Behind it, `Journey.jsx` mounts the sections one at a time so the sunrise keeps
+moving, and the sun's height follows that real progress plus fonts and page
+load. Every plane is painted once in dawn colours; night is a dark veil that
+lifts.
 
 It plays once per browser session and is skipped for reduced-motion readers.
 Add `?intro` to the URL to see it again. The page behind it is `inert`, scroll
@@ -91,7 +111,7 @@ Audio API: no audio file. A slow pad holds each chord for 9 s while sparse
 plucked notes wander over it through a convolution reverb. It follows the day:
 a bright progression and open filter in the first three quarters of the
 scroll, a lower one with a closing filter as the sky darkens. The nav has a
-sound toggle; the score fades out over 1.1 s and suspends the context when
+sound toggle, which is the only way the score starts; it fades out over 1.1 s and suspends the context when
 muted or when the tab is hidden. Output was measured (RMS about 0.026 at
 `LEVEL` 0.5, since raised to 0.7); it has not been auditioned by ear.
 
@@ -111,6 +131,14 @@ seals, active tints.
 Type is Fraunces + Karla as pinned. Fraunces is loaded **with its `SOFT` and
 `WONK` axes**; WONK swaps in the splayed, hand-cut letterforms that carry the
 storybook voice, so the page needs no third decorative face.
+
+### Type, gallery and content rules (24 Dec 2026)
+
+Display face is Gambarino (one weight), body is Synonym, both from Fontshare and named once as `--font-display` / `--font-body` in `tokens.css` and in `tailwind.config.js`. Fontshare returns only one family per CSS request, so each needs its own `<link>`. Restart the dev server after editing the Tailwind config.
+
+`components/projects/Gallery.jsx` holds every project beyond the featured three: scroll-driven on a roomy laptop, a native swipe row elsewhere.
+
+Skills are exactly the four groups on the resume. The aerosol and isotope work is unpublished: the site describes method only, with no results or dataset names.
 
 ## 4. Structure
 
@@ -135,15 +163,19 @@ Routing: `/` is the whole experience. The five old routes redirect —
 
 ## 5. Content rules
 
-Every fact on the site already existed in this repository. Nothing has been
-added, upgraded or invented.
+Every fact comes from Deep's December 2026 resume (`public/resume.pdf`) or was
+already on the site. Nothing has been upgraded or invented.
 
 - `src/data/writing.js` is **empty on purpose**. There are no published
   articles, so the section renders an honest empty state. The file documents
   the entry shape for when there are.
-- `src/data/projects.js` has `links: []` for all three projects — no verified
-  GitHub or demo URL exists, so the journal says so rather than inventing one.
-- ISRO appears as one research internship. It is not the site's visual theme.
+- `src/data/projects.js` features ArchLens, CausalTwin and SignBridge, each
+  linked to its public repository. Pixie, Aarogya Sampark and KrushiUnnati sit
+  under "Earlier along the path"; Aarogya Sampark has no link because no public
+  repository was found.
+- "Quasar 4.0" and "IIT Hyderabad" come from the earlier site; the resume lists
+  both wins without those names.
+- ISRO appears as one of two internships. It is not the site's visual theme.
 
 ## 6. Gotchas worth knowing
 
@@ -167,12 +199,10 @@ npm run dev
 
 ## 8. What `public/` holds
 
-Only what the site actually uses:
-
 | File | Size | Used by |
 |---|---|---|
-| `videos/no-watermark.mp4` | 3.0 MB | The hero |
-| `resume.pdf` | 109 KB | Contact |
+| `videos/no-watermark.mp4` | 3.0 MB | Nothing, kept until Deep decides |
+| `resume.pdf` | 859 KB | Contact |
 
 The old media was deleted on 2026-11-02: `scene.splinecode` (6.2 MB, left over
 from the abandoned 3D build), `hero-bg.mp4` (4.9 MB), `hero-bg-loop.mp4`
@@ -188,8 +218,8 @@ videos have no copy anywhere — `no-watermark.mp4` supersedes both.
 
 1. No image/video tooling on this machine (no ffmpeg, no converter), so video
    cannot be re-encoded or cropped here.
-2. Reduced motion is implemented at every animation site and code-reviewed, but
-   has not been exercised in a browser with the OS setting actually on.
+2. Reduced motion was checked in Chrome with the preference emulated, not with
+   the OS setting.
 3. `npm audit` findings not reviewed.
-4. Project repository and demo links still needed — `links: []` in
-   `src/data/projects.js` is deliberate until real URLs exist.
+4. On a browser's very first visit the first second or two of the loader can
+   stutter while the graphics driver compiles shaders. Later visits do not.

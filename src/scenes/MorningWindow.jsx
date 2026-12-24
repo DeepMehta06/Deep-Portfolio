@@ -1,3 +1,4 @@
+import { Layer } from "../world/Scene.jsx";
 import { Wall, WindowFrame, Laptop, Mug, BookStack, OpenNotebook, PaperSheet, House } from "./parts/objects.jsx";
 import { PottedPlant, Vine, Bush, Cypress, Tree, Grass, Blossom } from "./parts/foliage.jsx";
 import { SleepingCat } from "./parts/creatures.jsx";
@@ -11,18 +12,23 @@ const WIN = { x: 96, y: 108, w: 1248, h: 548 };
  */
 export default function MorningWindow() {
   return (
-    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
+    <>
+    <Layer depth={0.06}>
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
       <clipPath id="morning-view">
-        <rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} />
+        <rect x={WIN.x - 60} y={WIN.y - 60} width={WIN.w + 120} height={WIN.h + 90} />
       </clipPath>
       <g clipPath="url(#morning-view)">
+        {/* drawn slightly large, so the view still fills the window when the
+            camera turns */}
+        <g transform="translate(-43 -23) scale(1.06)">
         <g filter="url(#far-deep)" opacity="0.8">
           <path
             d={`M${WIN.x - 20} ${WIN.y + 268} L ${WIN.x + 150} ${WIN.y + 118} L ${WIN.x + 300} ${WIN.y + 232}
                 L ${WIN.x + 470} ${WIN.y + 96} L ${WIN.x + 660} ${WIN.y + 240} L ${WIN.x + 830} ${WIN.y + 128}
                 L ${WIN.x + 1010} ${WIN.y + 252} L ${WIN.x + 1180} ${WIN.y + 112} L ${WIN.x + 1290} ${WIN.y + 248}
                 L ${WIN.x + 1290} ${WIN.y + 480} L ${WIN.x - 20} ${WIN.y + 480} Z`}
-            fill="url(#g-mountain)"
+            fill="url(#g-mountain-morning)"
           />
           <path d={`M${WIN.x + 470} ${WIN.y + 96} L ${WIN.x + 520} ${WIN.y + 146} L ${WIN.x + 556} ${WIN.y + 122} L ${WIN.x + 600} ${WIN.y + 172} L ${WIN.x + 470} ${WIN.y + 172} Z`} fill="#fdf6e8" opacity="0.6" />
           <path d={`M${WIN.x + 1180} ${WIN.y + 112} L ${WIN.x + 1224} ${WIN.y + 158} L ${WIN.x + 1256} ${WIN.y + 136} L ${WIN.x + 1290} ${WIN.y + 180} L ${WIN.x + 1180} ${WIN.y + 180} Z`} fill="#fdf6e8" opacity="0.5" />
@@ -90,9 +96,14 @@ export default function MorningWindow() {
 
         <rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} fill="var(--light-warm)" opacity="0.2" />
         <rect x={WIN.x} y={WIN.y + WIN.h * 0.45} width={WIN.w} height={WIN.h * 0.55} fill="#fdf2dd" opacity="0.22" filter="url(#far-deep)" />
+        </g>
       </g>
 
-      <Wall x={-600} y={-500} w={2700} h={1120} holes={[WIN]} />
+    </svg>
+    </Layer>
+    <Layer depth={0.3}>
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <Wall x={-600} y={-500} w={2700} h={1200} holes={[WIN]} />
       <WindowFrame {...WIN} cols={4} rows={2} frame={20} />
 
       <g>
@@ -103,11 +114,12 @@ export default function MorningWindow() {
         <Blossom x={1140} y={112} scale={2.1} />
       </g>
 
+      <rect x="-200" y="700" width="1900" height="250" fill="#9a7449" />
       <rect x="-200" y="688" width="1900" height="26" rx="4" fill="url(#g-timber)" />
       <rect x="-200" y="688" width="1900" height="6" fill="#dba76f" opacity="0.65" />
       <rect x="-200" y="714" width="1900" height="12" fill="#000" opacity="0.16" />
       <rect x="-200" y="726" width="1900" height="220" fill="#9a7449" />
-      <rect x="-200" y="726" width="1900" height="220" fill="url(#g-floorfade)" opacity="0.3" />
+      <rect x="-200" y="726" width="1900" height="220" fill="url(#g-floorfade-morning)" opacity="0.3" />
       <path d="M180 694 L 1180 694 L 1320 820 L 60 820 Z" fill="var(--light-warm)" opacity="0.2" filter="url(#far-deep)" />
 
       <BookStack x={92} y={688} count={4} seed={1215} maxW={104} />
@@ -120,5 +132,7 @@ export default function MorningWindow() {
       <PottedPlant x={196} y={660} scale={0.95} seed={1225} leaves={9} />
       <Grass x={1180} y={688} w={60} count={8} seed={1227} h={8} />
     </svg>
+    </Layer>
+    </>
   );
 }

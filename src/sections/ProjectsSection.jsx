@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Scene, { SceneArt, SceneContent } from "../world/Scene.jsx";
+import Scene, { SceneArt, SceneContent, SceneFinish } from "../world/Scene.jsx";
 import Village from "../scenes/Village.jsx";
 import { PLACES } from "../scenes/places.jsx";
 import Reveal from "../components/shared/Reveal.jsx";
+import RevealHeading from "../components/shared/RevealHeading.jsx";
+import Tilt from "../components/shared/Tilt.jsx";
 import ProjectJournal from "../components/projects/ProjectJournal.jsx";
-import { projects } from "../data/projects.js";
+import Gallery from "../components/projects/Gallery.jsx";
+import { projects, moreProjects } from "../data/projects.js";
 import useReducedMotion from "../hooks/useReducedMotion.js";
 import { useWorld } from "../world/WorldProvider.jsx";
 
@@ -39,6 +42,7 @@ export default function ProjectsSection() {
   const [hovered, setHovered] = useState(null);
   const [open, setOpen] = useState(null);
   const entriesRef = useRef(null);
+  const mapRef = useRef(null);
   const reduced = useReducedMotion();
 
   // Whichever entry is being read lights its building on the map above.
@@ -57,45 +61,54 @@ export default function ProjectsSection() {
     return () => observer.disconnect();
   }, []);
 
+  // The village assembles itself: each building rises out of the hillside as
+  // the camera arrives, then the signs swing up in the same order.
   useGSAP(
     () => {
       if (reduced) return;
-      gsap.from(".projects__map-copy > *", {
-        opacity: 0,
-        y: 22,
-        filter: "blur(8px)",
-        duration: 1,
-        stagger: 0.1,
-        ease: "expo.out",
-        scrollTrigger: { trigger: ".projects__map", start: "top 55%", once: true },
+      const scrollTrigger = { trigger: ".projects__map", start: "top 62%", once: true };
+      gsap.from(".plot-rise", {
+        yPercent: 26,
+        autoAlpha: 0,
+        duration: 1.5,
+        stagger: 0.16,
+        ease: "back.out(1.25)",
+        scrollTrigger,
+      });
+      gsap.from(".signpost", {
+        y: 46,
+        rotate: -9,
+        autoAlpha: 0,
+        duration: 1.2,
+        delay: 0.45,
+        stagger: 0.12,
+        ease: "back.out(1.6)",
+        clearProps: "transform",
+        scrollTrigger,
       });
     },
-    { dependencies: [reduced] }
+    { scope: mapRef, dependencies: [reduced] }
   );
 
+  const closeJournal = useCallback(() => setOpen(null), []);
   const lit = hovered ?? active;
-  const openProject = projects.find((p) => p.id === open) ?? null;
+  const openProject = [...projects, ...moreProjects].find((p) => p.id === open) ?? null;
 
   return (
     <Scene id="projects" label="Projects" className="projects" travel={48}>
-      <div className="projects__map">
+      <div className="projects__map" ref={mapRef}>
         <SceneArt className="projects__panorama">
           <Village active={lit} onSelect={(id) => setOpen(id)} />
-          <span className="scene__shade" />
-          <span className="scene__light" />
-          <span className="scene__goldwash" />
-          <span className="scene__vignette" />
-          <span className="scene__grain" />
+          <SceneFinish />
         </SceneArt>
 
         <SceneContent className="projects__map-content">
           <div className="projects__map-copy">
-            <h2 className="scene-heading projects__heading">Three places I built something real.</h2>
-            <p className="scene-lede projects__lede">
-              A retrieval system for people reading insurance policy, a clinical tool that works
-              with no signal, and a farm platform that changes who sets the price. Follow the path,
-              or read them below.
-            </p>
+            <RevealHeading className="scene-heading projects__heading">Three places I built something real.</RevealHeading>
+            <Reveal as="p" className="scene-lede projects__lede" delay={0.15}>
+              Scope decisions with the evidence attached, failures traced to their cause, and Indian
+              Sign Language turned into words. Follow the path, or read them below.
+            </Reveal>
           </div>
 
           <nav className="projects__signposts" aria-label="Projects in this valley">
@@ -121,7 +134,8 @@ export default function ProjectsSection() {
               data-project={project.id}
               className={`projects__entry ${i % 2 ? "projects__entry--flip" : ""}`}
             >
-              <Reveal className="projects__entry-art" settle>
+              <Reveal className="projects__entry-art">
+                <Tilt>
                 <div className="projects__vignette" aria-hidden="true">
                   <svg viewBox="0 0 300 268" preserveAspectRatio="xMidYMax meet" focusable="false">
                     <g transform="translate(14 14)">
@@ -129,13 +143,16 @@ export default function ProjectsSection() {
                     </g>
                   </svg>
                 </div>
+                </Tilt>
               </Reveal>
 
-              <Reveal className="paper projects__entry-copy" settle delay={0.06}>
+              <Reveal settle>
+                <div className="paper projects__entry-copy">
                 <p className="projects__entry-place annotation">{project.place}</p>
                 <h3 className="projects__entry-name">{project.name}</h3>
                 <p className="projects__entry-tagline">{project.tagline}</p>
                 <p className="projects__entry-period tnum">{project.period}</p>
+                <p className="projects__entry-role">{project.role}</p>
                 <p className="projects__entry-desc">{project.description}</p>
 
                 <dl className="projects__stats">
@@ -161,14 +178,17 @@ export default function ProjectsSection() {
                     <path d="M1 7 H 15 M10 2 L 15 7 L 10 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
+                </div>
               </Reveal>
             </article>
           );
         })}
       </div>
 
+      <Gallery projects={moreProjects} onOpen={setOpen} />
+
       {openProject && (
-        <ProjectJournal project={openProject} onClose={() => setOpen(null)} lenisRef={lenisRef} />
+        <ProjectJournal project={openProject} onClose={closeJournal} lenisRef={lenisRef} />
       )}
     </Scene>
   );

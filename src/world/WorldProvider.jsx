@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
-import { applyDay, sampleDay } from "./dayCycle.js";
+import { PHASES } from "./dayCycle.js";
 import useReducedMotion, { prefersReducedMotion } from "../hooks/useReducedMotion.js";
 
 const SEEN_KEY = "dm-entered";
@@ -40,10 +39,8 @@ export function useWorld() {
 
 export default function WorldProvider({ children, lenisRef }) {
   const [activeId, setActiveId] = useState("home");
-  const [phaseId, setPhaseId] = useState("morning");
   const progressRef = useRef(0);
   const reduced = useReducedMotion();
-  const phaseIdRef = useRef("morning");
   const [entered, setEntered] = useState(introAlreadySeen);
 
   const enter = useCallback(() => {
@@ -55,30 +52,42 @@ export default function WorldProvider({ children, lenisRef }) {
     setEntered(true);
   }, []);
 
-  // Drive the atmosphere straight from scroll position on the ticker, with no
-  // React state in the hot path. Only the coarse phase name is lifted into
-  // state, and only when it actually changes.
+  // The hour of the day lives in a ref, read by the sky and the soundtrack on
+  // their own schedule, so scrolling never re-renders React. It is anchored to
+  // the sections rather than to page length: each one is reached at its own
+  // hour however long the content above it grows.
   useEffect(() => {
+    let anchors = [];
     const read = () => {
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - window.innerHeight;
-      const p = max > 0 ? window.scrollY / max : 0;
-      if (Math.abs(p - progressRef.current) < 0.0004) return;
-      progressRef.current = p;
-      const day = sampleDay(p);
-      applyDay(day);
-      if (day.id !== phaseIdRef.current) {
-        phaseIdRef.current = day.id;
-        setPhaseId(day.id);
+      const y = window.scrollY;
+      const next = anchors.findIndex((a) => a.y > y);
+      if (next === -1) progressRef.current = 1;
+      else if (next === 0) progressRef.current = 0;
+      else {
+        const a = anchors[next - 1];
+        const b = anchors[next];
+        progressRef.current = a.at + ((b.at - a.at) * (y - a.y)) / (b.y - a.y || 1);
       }
     };
-
-    read();
-    gsap.ticker.add(read);
-    window.addEventListener("resize", read);
+    const measure = () => {
+      const vh = window.innerHeight;
+      const max = document.documentElement.scrollHeight - vh;
+      anchors = SECTIONS.flatMap(({ id }, i) => {
+        const el = document.getElementById(id);
+        if (!el) return [];
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        const y = i === 0 ? 0 : top + Math.max(0, el.offsetHeight - vh) * 0.3;
+        return [{ y: Math.min(y, max), at: PHASES[i].at }];
+      });
+      read();
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(document.body);
+    window.addEventListener("scroll", read, { passive: true });
     return () => {
-      gsap.ticker.remove(read);
-      window.removeEventListener("resize", read);
+      resize.disconnect();
+      window.removeEventListener("scroll", read);
     };
   }, []);
 
@@ -101,7 +110,7 @@ export default function WorldProvider({ children, lenisRef }) {
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, []);
+  }, [entered]);
 
   const scrollTo = useCallback(
     (id, { updateHash = true } = {}) => {
@@ -122,8 +131,8 @@ export default function WorldProvider({ children, lenisRef }) {
   );
 
   const value = useMemo(
-    () => ({ activeId, phaseId, scrollTo, reduced, progressRef, lenisRef, entered, enter }),
-    [activeId, phaseId, scrollTo, reduced, lenisRef, entered, enter]
+    () => ({ activeId, scrollTo, reduced, progressRef, lenisRef, entered, enter }),
+    [activeId, scrollTo, reduced, lenisRef, entered, enter]
   );
 
   return <WorldContext.Provider value={value}>{children}</WorldContext.Provider>;
