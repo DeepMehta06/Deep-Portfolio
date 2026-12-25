@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { SECTIONS, useWorld } from "../../world/WorldProvider.jsx";
 import { useSound } from "../../audio/AudioProvider.jsx";
+import LinkIcon from "../shared/LinkIcon.jsx";
+import { contact, profile } from "../../data/profile.js";
+
+const PROFILES = ["github", "linkedin"].map((id) => contact.links.find((l) => l.id === id));
 
 function SoundIcon({ on }) {
   return (
@@ -109,6 +113,24 @@ export default function WorldNav() {
           </ul>
         </nav>
 
+        {PROFILES.map((l) => (
+          <a key={l.id} className="world-nav__round" href={l.href} target="_blank" rel="noreferrer" title={l.label}>
+            <LinkIcon id={l.id} />
+            <span className="sr-only">{l.label} profile, opens in a new tab</span>
+          </a>
+        ))}
+
+        <a
+          className="world-nav__round world-nav__resume"
+          href={profile.resume}
+          target="_blank"
+          rel="noreferrer"
+          title="Résumé"
+        >
+          <LinkIcon id="resume" />
+          <span className="world-nav__resume-label">Résumé</span>
+        </a>
+
         <button
           type="button"
           className={`world-nav__round world-nav__sound ${on ? "is-on" : ""}`}
@@ -162,6 +184,11 @@ export default function WorldNav() {
               </a>
             </li>
           ))}
+          <li className="world-nav__panel-resume">
+            <a href={profile.resume} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+              Résumé (PDF)
+            </a>
+          </li>
         </ul>
       </div>
     </header>
