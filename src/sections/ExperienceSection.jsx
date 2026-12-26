@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -6,7 +6,8 @@ import Scene, { SceneContent, SceneStage } from "../world/Scene.jsx";
 import SunsetStudio from "../scenes/SunsetStudio.jsx";
 import Reveal from "../components/shared/Reveal.jsx";
 import RevealHeading from "../components/shared/RevealHeading.jsx";
-import { experienceHeading, roles, training } from "../data/experience.js";
+import { experienceHeading, publications, roles, training } from "../data/experience.js";
+import { profile } from "../data/profile.js";
 import useReducedMotion from "../hooks/useReducedMotion.js";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -51,6 +52,36 @@ function Pipeline({ steps }) {
         ))}
       </ol>
     </div>
+  );
+}
+
+function Publication({ paper }) {
+  return (
+    <Reveal settle className="experience__post-wrap">
+      <article className="paper experience__post">
+        <span className="tape experience__post-tape" aria-hidden="true" />
+        <h3 className="experience__role experience__paper-title">{paper.title}</h3>
+        <p className="experience__org">{paper.venue}</p>
+        <p className="experience__period tnum">{paper.issue}</p>
+        <p className="experience__authors">
+          {paper.authors.map((name, i) => (
+            <Fragment key={name}>
+              {i > 0 && ", "}
+              {name === profile.name ? <strong>{name}</strong> : name}
+            </Fragment>
+          ))}
+        </p>
+        <p className="experience__summary">{paper.summary}</p>
+        <p className="experience__summary">{paper.result}</p>
+        <div className="experience__paper-links">
+          {paper.links.map((l) => (
+            <a key={l.href} className="btn btn-git" href={l.href} target="_blank" rel="noreferrer">
+              {l.label}
+            </a>
+          ))}
+        </div>
+      </article>
+    </Reveal>
   );
 }
 
@@ -100,6 +131,10 @@ export default function ExperienceSection() {
       <SceneContent className="experience__content">
         <div className="experience__col">
           <RevealHeading className="scene-heading experience__heading">{experienceHeading}</RevealHeading>
+
+          {publications.map((p) => (
+            <Publication key={p.id} paper={p} />
+          ))}
 
           {roles.map((r, i) => (
             <Role key={r.id} role={r} flip={i % 2 === 1} />
