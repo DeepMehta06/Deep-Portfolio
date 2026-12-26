@@ -13,14 +13,32 @@ function Entry({ post }) {
     <article className="paper writing__entry">
       <p className="writing__meta">
         <time dateTime={post.date} className="tnum">
-          {fmt(post.date)}
+          {post.when ?? fmt(post.date)}
         </time>
         {post.category && <span className="writing__category">{post.category}</span>}
       </p>
-      <h3 className="writing__entry-title">
-        <a href={post.href}>{post.title}</a>
-      </h3>
+      <h3 className="writing__entry-title">{post.title}</h3>
+      {post.venue && <p className="writing__venue">{post.venue}</p>}
       <p className="writing__summary">{post.summary}</p>
+      {post.points && (
+        <ul className="writing__points">
+          {post.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      )}
+      <div className="writing__links">
+        {post.links.map((l, i) => (
+          <a
+            key={l.href}
+            className={`btn ${i ? "btn-git" : "btn-wood"}`}
+            href={l.href}
+            {...(l.href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}
+          >
+            {l.label}
+          </a>
+        ))}
+      </div>
     </article>
   );
 }
@@ -39,7 +57,7 @@ export default function WritingSection() {
       <SceneContent className="writing__content">
         <div className="writing__col">
           <RevealHeading className="scene-heading writing__heading">
-            {sorted.length ? "Notes from the corner." : emptyState.heading}
+            {sorted.length ? "On the shelf." : emptyState.heading}
           </RevealHeading>
 
           {sorted.length === 0 ? (
