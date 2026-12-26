@@ -1,9 +1,11 @@
+import { Fragment } from "react";
 import Scene, { SceneContent, SceneStage } from "../world/Scene.jsx";
 import ReadingCorner from "../scenes/ReadingCorner.jsx";
 import Reveal from "../components/shared/Reveal.jsx";
 import RevealHeading from "../components/shared/RevealHeading.jsx";
 import { entries, emptyState, FILTER_THRESHOLD } from "../data/writing.js";
 import { useWorld } from "../world/WorldProvider.jsx";
+import { profile } from "../data/profile.js";
 
 const fmt = (iso) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -19,6 +21,16 @@ function Entry({ post }) {
       </p>
       <h3 className="writing__entry-title">{post.title}</h3>
       {post.venue && <p className="writing__venue">{post.venue}</p>}
+      {post.authors && (
+        <p className="writing__authors">
+          {post.authors.map((name, i) => (
+            <Fragment key={name}>
+              {i > 0 && ", "}
+              {name === profile.name ? <strong>{name}</strong> : name}
+            </Fragment>
+          ))}
+        </p>
+      )}
       <p className="writing__summary">{post.summary}</p>
       {post.points && (
         <ul className="writing__points">

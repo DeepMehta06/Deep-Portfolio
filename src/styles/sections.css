@@ -1006,34 +1006,6 @@
   color: var(--ink-soft);
 }
 
-.experience__paper-title {
-  font-size: 1.22rem;
-  line-height: 1.4;
-  text-wrap: balance;
-}
-
-.experience__paper-title + .experience__org {
-  margin-top: 0.7rem;
-}
-
-.experience__authors {
-  margin-top: 0.8rem;
-  font-size: 0.86rem;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-.experience__authors strong {
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.experience__paper-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.4rem;
-}
-
 .experience__subhead {
   margin-top: 1.9rem;
   font-family: var(--font-display);
@@ -1193,6 +1165,11 @@
   padding: clamp(7.5rem, 16vh, 11rem) var(--gutter) clamp(7rem, 15vh, 11rem);
 }
 
+/* The next scene's vines hang 24vh up into this one; keep the cards clear of them. */
+.writing__content:has(.writing__list) {
+  padding-bottom: max(12rem, 32vh);
+}
+
 .writing__col {
   width: min(33rem, 100%);
   margin-inline: auto;
@@ -1283,6 +1260,20 @@
   margin-top: 0.6rem;
   font-size: 0.92rem;
   color: var(--coral-ink);
+}
+
+.writing__authors {
+  margin-top: 0.6rem;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.writing__authors strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+.writing__authors + .writing__summary {
+  margin-top: 1rem;
 }
 
 .writing__points {

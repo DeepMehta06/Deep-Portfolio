@@ -6,47 +6,6 @@
 
 export const experienceHeading = "Learning to make models trustworthy on data that was never clean.";
 
-/* Title, authors and volume as recorded by Crossref for the DOI. */
-export const publications = [
-  {
-    id: "mars-dust",
-    title:
-      "A leakage-free YOLO framework for Martian dust storm detection using multi-mission orbital imagery and the MDAD catalogue",
-    venue: "Planetary and Space Science (Elsevier)",
-    issue: "Volume 285, article 106388, 2027",
-    date: "2027-01-01",
-    authors: [
-      "Manu Mehta",
-      "Padmavati Shrivastava",
-      "Raghavendra Pratap Singh",
-      "Varsha Hole",
-      "Aayush Kolte",
-      "Deep Mehta",
-      "Vedant Chaudhari",
-      "Rahul Prasad",
-      "Nitesh Kumar",
-    ],
-    summary:
-      "Mars maps from consecutive days look almost identical, so a random train/test split lets near-copies of a scene leak into testing. We kept whole mission subphases and storm sequences in a single split, using 4,635 daily global maps from two orbiters.",
-    result:
-      "On unseen mission subphases, the final YOLO ensemble finds 68% of catalogued storms at 68% precision. In a controlled comparison, a random split inflated mAP@0.5 from 0.368 to 0.451.",
-    shelf: {
-      summary:
-        "Can you trust a dust storm detector that has practically seen the test images already? This paper builds a test where it can't have, and reports what the detector still manages.",
-      points: [
-        "Daily global maps from Mars Global Surveyor and Mars Reconnaissance Orbiter, Mars Years 24 to 32",
-        "Storm labels built from the Mars Dust Activity Database",
-        "YOLOv8, YOLO26 and RT-DETR compared, then YOLO models combined into the final detector",
-        "67% of large storms found, up from 29% with a single fixed-box YOLO26s",
-      ],
-    },
-    links: [
-      { label: "Read the paper", href: "https://doi.org/10.1016/j.pss.2026.106388" },
-      { label: "Code and splits", href: "https://doi.org/10.5281/zenodo.24016277" },
-    ],
-  },
-];
-
 export const roles = [
   {
     id: "iirs",

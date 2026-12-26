@@ -32,7 +32,24 @@ export default function SmoothScroll({ children, lenisRef }) {
     if (document.fonts?.ready) document.fonts.ready.then(refresh);
     window.addEventListener("load", refresh);
 
+    // Trigger positions are measured once, so anything that changes the page's
+    // height later would leave entrances waiting at places never reached.
+    let height = document.body.offsetHeight;
+    let settle;
+    const watch = new ResizeObserver(() => {
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const next = document.body.offsetHeight;
+        if (next === height) return;
+        height = next;
+        ScrollTrigger.refresh(true);
+      }, 200);
+    });
+    watch.observe(document.body);
+
     return () => {
+      clearTimeout(settle);
+      watch.disconnect();
       window.removeEventListener("load", refresh);
       gsap.ticker.remove(raf);
       lenis.destroy();
